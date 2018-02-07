@@ -5,10 +5,12 @@
 #include "oversample.h"
 #include "vcf.h"
 
-#define NUM_MODES 36
+#define NUM_MOD_MODES 26
 
 struct SettingsData {
-	int mode;
+	int mod1_mode;
+	int mod2_mode;
+	int mod3_mode;
 };
 
 struct XFXWaveModule : Module {
@@ -40,6 +42,7 @@ struct XFXWaveModule : Module {
 		MOD2_AMOUNT_INPUT,
 		MOD3_AMOUNT_INPUT,
 		FREQUENCY_INPUT,
+		FM_INPUT,
 		NUM_INPUTS
 	};
 	enum OutputIds {
@@ -54,10 +57,6 @@ struct XFXWaveModule : Module {
 	float Wave_frequency_with_mod_prev;
 	float Wave_frequency_with_mod_value;
 
-	int mode_with_mod;
-	int mode_with_mod_prev;
-	int mode_with_mod_prev_cf;
-
 	vcf_t *vcf;
 	vcf_t *vcf_prev;
 
@@ -68,10 +67,9 @@ struct XFXWaveModule : Module {
 	SettingsData settings;
 
 	XFXWaveModule() : Module(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS) {
-		settings.mode = 1;
-		mode_with_mod = 1;
-		mode_with_mod_prev = 1;
-		mode_with_mod_prev_cf = 1;
+		settings.mod1_mode = 0;
+		settings.mod2_mode = 0;
+		settings.mod3_mode = 0;
 
 		Wave_frequency_with_mod_prev = -1.0;
 		Wave_frequency_with_mod_value = 2000;
@@ -91,20 +89,40 @@ struct XFXWaveModule : Module {
 
 	json_t *toJson() override {
 		json_t *rootJ = json_object();
-		json_t *modeJ = json_integer(settings.mode);
-		json_object_set_new(rootJ, "mode", modeJ);
+		json_t *mod1_modeJ = json_integer(settings.mod1_mode);
+		json_object_set_new(rootJ, "mod1_mode", mod1_modeJ);
+		json_t *mod2_modeJ = json_integer(settings.mod2_mode);
+		json_object_set_new(rootJ, "mod2_mode", mod2_modeJ);
+		json_t *mod3_modeJ = json_integer(settings.mod3_mode);
+		json_object_set_new(rootJ, "mod3_mode", mod3_modeJ);
 		return rootJ;
 	}
 
 	void fromJson(json_t *rootJ) override {
-		json_t *modeJ = json_object_get(rootJ, "mode");
-		if (modeJ) {
-			settings.mode = json_integer_value(modeJ);
+		json_t *mod1_modeJ = json_object_get(rootJ, "mod1_mode");
+		if (mod1_modeJ) {
+			settings.mod1_mode = json_integer_value(mod1_modeJ);
+		}
+		json_t *mod2_modeJ = json_object_get(rootJ, "mod2_mode");
+		if (mod2_modeJ) {
+			settings.mod2_mode = json_integer_value(mod2_modeJ);
+		}
+		json_t *mod3_modeJ = json_object_get(rootJ, "mod3_mode");
+		if (mod3_modeJ) {
+			settings.mod3_mode = json_integer_value(mod3_modeJ);
 		}
 	}
 
 	void randomize() override {
-		settings.mode = rand() % NUM_MODES;
+		settings.mod1_mode = rand() % NUM_MOD_MODES;
+		settings.mod2_mode = rand() % NUM_MOD_MODES;
+		settings.mod3_mode = rand() % NUM_MOD_MODES;
+	}
+
+	void reset() override {
+		settings.mod1_mode = 0;
+		settings.mod2_mode = 0;
+		settings.mod3_mode = 0;
 	}
 	
 	void step() override;
@@ -278,162 +296,103 @@ struct XFXWaveBrowseButton : SVGSwitch, MomentarySwitch {
 	}
 };
 
-static const char *mode_display_names[] = {
-    "Bypass",
-    "S-K LP 12",
-    "S-K HP 6",
-    "SVF LP 12",
-    "SVF LP 24",
-    "SVF BP 6",
-    "SVF BP 12",
-    "SVF HP 12",
-    "SVF HP 24",
-	"SVF Peak 12",
-	"SVF Peak 24",
-    "LD LP 6",
-    "LD LP 12",
-    "LD LP 18",
-    "LD LP 24",
-    "LD BP 6",
-    "LD BP 12",
-    "LD HP 6",
-    "LD HP 12",
-    "LD HP 18",
-    "LD HP 24",
-    "LD HP 12 + LP 6",
-    "LD HP 18 + LP 6",
-    "LD Notch",
-    "LD Notch + LP 6",
-    "LD Phase",
-    "LD Phase + LP 6",
-	"Diode",
-    "Dual Reso 1",
-    "Dual Reso 2",
-    "Dual Reso 3",
-    "Comb +",
-    "Comb -",
+static const char *mod_display_names[] = {
+	"Off",
 	"FM",
+	"PD",
 	"RM",
-	"BITCRUSH",
+	"Sync",
+	"Inv",
+	"Rev",
+	"Dec",
+	"Quan",
+	"Clip",
+	"Fold",
+	"Sat",
+	"Pinch",
+	"Gate",
+	"Juno",
+	"Mirror",
+	"Zoom",
+	"Wrap",
+	"LP",
+	"HP",
+	"Phase",
+	"In",
+	"Out",
+	"Sine",
+    "Even",
+    "Odd",
 };
 
-static const char *mode_menu_names[] = {
-	"Bypass",
-	"Sallen-Key Lowpass 12",
-	"Sallen-Key Highpass 6",
-	"State Variable Lowpass 12",
-	"State Variable Lowpass 24",
-	"State Variable Bandpass 6",
-	"State Variable Bandpass 12",
-	"State Variable Highpass 12",
-	"State Variable Highpass 24",
-	"State Variable Peak 12",
-	"State Variable Peak 24",
-	"Transistor Ladder Lowpass 6",
-	"Transistor Ladder Lowpass 12",
-	"Transistor Ladder Lowpass 18",
-	"Transistor Ladder Lowpass 24",
-	"Transistor Ladder Bandpass 6",
-	"Transistor Ladder Bandpass 12",
-	"Transistor Ladder Highpass 6",
-	"Transistor Ladder Highpass 12",
-	"Transistor Ladder Highpass 18",
-	"Transistor Ladder Highpass 24",
-	"Transistor Ladder Highpass 12 + Lowpass 6",
-	"Transistor Ladder Highpass 18 + Lowpass 6",
-	"Transistor Ladder Notch",
-	"Transistor Ladder Notch + Lowpass 6",
-	"Transistor Ladder Phase",
-	"Transistor Ladder Phase + Lowpass 6",
-	"Diode Ladder",
-	"Dual Resonator 1",
-	"Dual Resonator 2",
-	"Dual Resonator 3",
-	"Comb +",
-	"Comb -",
-	"FM",
-	"RM",
-	"Bitcrusher",
+static const char *mod_menu_names[] = {
+	"Off",
+	"Frequency Modulation",
+	"Phase Distortion",
+	"Ring Modulation",
+	"Hard Sync",
+	"Invert",
+	"Reverse",
+	"Decimate",
+	"Quantize",
+	"Hard Clip",
+	"Foldback",
+	"Saturate",
+	"Pinch",
+	"Gate",
+	"Juno",
+	"Mirror Sync",
+	"Zoom In",
+	"Wrap",
+	"Lowpass Filter",
+	"Highpass Filter",
+	"Phase Shift",
+	"Bend Inward",
+	"Bend Outward",
+	"Sine Shaper",
+    "Even Harmonics",
+    "Odd Harmonics",
 };
 
 struct XFXWaveDisplayItem : MenuItem {
 	XFXWaveModule *module;
+	int mod_num;
 	int num;
 
 	void onAction(EventAction &e) override {
-		module->settings.mode = num;
+		switch (mod_num) {
+		case 1:
+			module->settings.mod1_mode = num;
+			break;
+		case 2:
+			module->settings.mod2_mode = num;
+			break;
+		case 3:
+			module->settings.mod3_mode = num;
+			break;
+		}
 	}
 
 	void step() override {
-		rightText = (module->settings.mode == num) ? "✔" : "";
+		switch (mod_num) {
+		case 1:
+			rightText = (module->settings.mod1_mode == num) ? "✔" : "";
+			break;
+		case 2:
+			rightText = (module->settings.mod2_mode == num) ? "✔" : "";
+			break;
+		case 3:
+			rightText = (module->settings.mod3_mode == num) ? "✔" : "";
+			break;
+		}
 		MenuItem::step();
-	}
-};
-
-
-struct SallenKeyMenu : MenuItem {
-	XFXWaveModule *module;
-
-	Menu *createChildMenu() override {
-		Menu *menu = new Menu();
-		for (int i = 1; i < 3; i++) {
-			menu->addChild(construct<XFXWaveDisplayItem>(&MenuEntry::text, mode_menu_names[i], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::num, i));
-		}
-		return menu;
-	}
-};
-
-struct StateVariableMenu : MenuItem {
-	XFXWaveModule *module;
-
-	Menu *createChildMenu() override {
-		Menu *menu = new Menu();
-		for (int i = 3; i < 11; i++) {
-			menu->addChild(construct<XFXWaveDisplayItem>(&MenuItem::text, mode_menu_names[i], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::num, i));
-		}
-		return menu;
-	}
-};
-
-struct LadderMenu : MenuItem {
-	XFXWaveModule *module;
-
-	Menu *createChildMenu() override {
-		Menu *menu = new Menu();
-		for (int i = 11; i < 27; i++) {
-			menu->addChild(construct<XFXWaveDisplayItem>(&MenuItem::text, mode_menu_names[i], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::num, i));
-		}
-		return menu;
-	}
-};
-
-struct DualResonatorMenu : MenuItem {
-	XFXWaveModule *module;
-
-	Menu *createChildMenu() override {
-		Menu *menu = new Menu();
-		for (int i = 28; i < 31; i++) {
-			menu->addChild(construct<XFXWaveDisplayItem>(&MenuItem::text, mode_menu_names[i], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::num, i));
-		}
-		return menu;
-	}
-};
-
-struct CombMenu : MenuItem {
-	XFXWaveModule *module;
-
-	Menu *createChildMenu() override {
-		Menu *menu = new Menu();
-		for (int i = 31; i < 33; i++) {
-			menu->addChild(construct<XFXWaveDisplayItem>(&MenuItem::text, mode_menu_names[i], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::num, i));
-		}
-		return menu;
 	}
 };
 
 struct XFXWaveDisplay : OpaqueWidget {
 	XFXWaveModule *module;
 	std::shared_ptr<Font> font;
+	int mod_num;
 
 	XFXWaveDisplay() {
 		font = Font::load(assetPlugin(plugin, "res/Segment14.ttf"));
@@ -456,12 +415,22 @@ struct XFXWaveDisplay : OpaqueWidget {
 		nvgFontFaceId(vg, font->handle);
 		nvgTextLetterSpacing(vg, 2.5);
 
-		Vec textPos = Vec(9, 15);
-		NVGcolor textColor = nvgRGB(0xaf, 0xd2, 0x2c);
+		Vec textPos = Vec(5, 16);
+		NVGcolor textColor = nvgRGB(0x00, 1.2*0xaa, 1.2*0xb7);
 		nvgFillColor(vg, nvgTransRGBA(textColor, 20));
-		nvgText(vg, textPos.x, textPos.y, "~~~~~~~~~~~~~~~", NULL);
+		nvgText(vg, textPos.x, textPos.y, "~~~~~~", NULL);
 		nvgFillColor(vg, textColor);
-		nvgText(vg, textPos.x, textPos.y, mode_display_names[module->mode_with_mod], NULL);
+		switch (mod_num) {
+		case 1:
+			nvgText(vg, textPos.x, textPos.y, mod_display_names[module->settings.mod1_mode], NULL);
+			break;
+		case 2:
+			nvgText(vg, textPos.x, textPos.y, mod_display_names[module->settings.mod2_mode], NULL);
+			break;
+		case 3:
+			nvgText(vg, textPos.x, textPos.y, mod_display_names[module->settings.mod3_mode], NULL);
+			break;
+		}
 	}
 
 	void onMouseDown(EventMouseDown &e) override {
@@ -470,16 +439,9 @@ struct XFXWaveDisplay : OpaqueWidget {
 		}
 		Menu *menu = gScene->createMenu();
 
-		menu->addChild(construct<XFXWaveDisplayItem>(&MenuItem::text, mode_menu_names[FILTER1_TYPE_BYPASS], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::num, FILTER1_TYPE_BYPASS));
-		menu->addChild(construct<SallenKeyMenu>(&MenuItem::text, "Sallen-Key", &SallenKeyMenu::module, module));
-		menu->addChild(construct<StateVariableMenu>(&MenuItem::text, "State Variable", &StateVariableMenu::module, module));
-		menu->addChild(construct<LadderMenu>(&MenuItem::text, "Transistor Ladder", &LadderMenu::module, module));
-		menu->addChild(construct<XFXWaveDisplayItem>(&MenuItem::text, mode_menu_names[FILTER1_TYPE_DIODE], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::num, FILTER1_TYPE_DIODE));
-		menu->addChild(construct<DualResonatorMenu>(&MenuItem::text, "Dual Resonator", &DualResonatorMenu::module, module));
-		menu->addChild(construct<CombMenu>(&MenuItem::text, "Comb", &CombMenu::module, module));
-		menu->addChild(construct<XFXWaveDisplayItem>(&MenuItem::text, mode_menu_names[FILTER1_TYPE_FM], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::num, FILTER1_TYPE_FM));
-		menu->addChild(construct<XFXWaveDisplayItem>(&MenuItem::text, mode_menu_names[FILTER1_TYPE_RM], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::num, FILTER1_TYPE_RM));
-		menu->addChild(construct<XFXWaveDisplayItem>(&MenuItem::text, mode_menu_names[FILTER1_TYPE_BITCRUSH], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::num, FILTER1_TYPE_BITCRUSH));
+		for (int i = 0; i < NUM_MOD_MODES; i++) {
+			menu->addChild(construct<XFXWaveDisplayItem>(&MenuItem::text, mod_menu_names[i], &XFXWaveDisplayItem::module, module, &XFXWaveDisplayItem::mod_num, mod_num, &XFXWaveDisplayItem::num, i));
+		}
 		
 		e.target = this;
 		e.consumed = true;
@@ -498,6 +460,33 @@ XFXWaveModuleWidget::XFXWaveModuleWidget() {
 		addChild(panel);
 	}
 
+	{
+		XFXWaveDisplay *display = new XFXWaveDisplay();
+		display->box.pos = Vec(267, 64);
+		display->box.size = Vec(72, 22);
+		display->module = module;
+		display->mod_num = 1;
+		addChild(display);
+	}
+
+	{
+		XFXWaveDisplay *display = new XFXWaveDisplay();
+		display->box.pos = Vec(267, 152);
+		display->box.size = Vec(72, 22);
+		display->module = module;
+		display->mod_num = 2;
+		addChild(display);
+	}
+
+	{
+		XFXWaveDisplay *display = new XFXWaveDisplay();
+		display->box.pos = Vec(267, 240);
+		display->box.size = Vec(72, 22);
+		display->module = module;
+		display->mod_num = 3;
+		addChild(display);
+	}
+
 	addChild(createScrew<ScrewSilver>(Vec(RACK_GRID_WIDTH, 0)));
 	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
 	addChild(createScrew<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
@@ -512,40 +501,26 @@ XFXWaveModuleWidget::XFXWaveModuleWidget() {
 	addParam(createParam<XFXWaveSmallSnapKnob>(Vec(170 - 25.78/2, 164 - 25.78/2), module, XFXWaveModule::DENSITY_PARAM, 0.0, 7.0, 0.0));
 	addParam(createParam<XFXWaveSmallKnob>(Vec(170 - 25.78/2, 216 - 25.78/2), module, XFXWaveModule::SPREAD_PARAM, 0.0, 1.0, 0.0));
 
-	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 91 - 39.74/2), module, XFXWaveModule::OCTAVE_PARAM, 0.0, 6.0, 3.0));
-	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 163 - 39.74/2), module, XFXWaveModule::SEMI_PARAM, 0.0, 22.0, 11.0));
-	addParam(createParam<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 235 - 39.74/2), module, XFXWaveModule::FINE_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 307 - 39.74/2), module, XFXWaveModule::LEVEL_PARAM, 0.0, 1.0, 0.7));
+	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 91 + 0.0*(293 - 91) - 39.74/2), module, XFXWaveModule::OCTAVE_PARAM, 0.0, 6.0, 3.0));
+	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 91 + 0.33*(293 - 91) - 39.74/2), module, XFXWaveModule::SEMI_PARAM, 0.0, 22.0, 11.0));
+	addParam(createParam<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 91 + 0.66*(293 - 91) - 39.74/2), module, XFXWaveModule::FINE_PARAM, 0.0, 1.0, 0.5));
+	addParam(createParam<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 91 + 1.0*(293 - 91)  - 39.74/2), module, XFXWaveModule::LEVEL_PARAM, 0.0, 1.0, 0.7));
 
-/*
-	{
-		XFXWaveDisplay *display = new XFXWaveDisplay();
-		display->box.pos = Vec(15, 219);
-		display->box.size = Vec(box.size.x - 30, 22);
-		display->module = module;
-		addChild(display);
-	}
+	addParam(createParam<XFXWaveSmallKnob>(Vec(290 - 25.78/2, 108.5 - 25.78/2), module, XFXWaveModule::MOD1_AMOUNT_PARAM, 0.0, 1.0, 0.0));
+	addInput(createInput<XFXWavePort>(Vec(322 - 11.635, 108.5 - 10.08), module, XFXWaveModule::MOD1_AMOUNT_INPUT));
+	addParam(createParam<XFXWaveSwitch>(Vec(357 - 12.13/2, 74.5 - 20.56/2), module, XFXWaveModule::MOD1_POST_PARAM, 0.0, 1.0, 0.0));
 
-	addParam(createParam<XFXWaveMediumKnob>(Vec(0.2*box.size.x - 39.74/2, 94.3 - 39.74/2), module, XFXWaveModule::DRIVE_PARAM, 0.0, 1.0, 0.0));
-	addParam(createParam<XFXWaveSmallKnob>(Vec(0.2*box.size.x - 25.78/2, 141.8 - 25.78/2), module, XFXWaveModule::DRIVE_TRIM_PARAM, 0.0, 1.0, 0.5));
-	addInput(createInput<XFXWavePort>(Vec(0.2*box.size.x - 11.635, 177.0 - 10.08), module, XFXWaveModule::DRIVE_INPUT));
+	addParam(createParam<XFXWaveSmallKnob>(Vec(290 - 25.78/2, 196.5 - 25.78/2), module, XFXWaveModule::MOD2_AMOUNT_PARAM, 0.0, 1.0, 0.0));
+	addInput(createInput<XFXWavePort>(Vec(322 - 11.635, 196.5 - 10.08), module, XFXWaveModule::MOD2_AMOUNT_INPUT));
+	addParam(createParam<XFXWaveSwitch>(Vec(357 - 12.13/2, 162.5 - 20.56/2), module, XFXWaveModule::MOD2_POST_PARAM, 0.0, 1.0, 0.0));
 
-	addParam(createParam<XFXWaveLargeKnob>(Vec(0.5*box.size.x - 50.14/2, 94.3 - 50.14/2), module, XFXWaveModule::FREQUENCY_PARAM, 0.0, 1.0, 0.25));
-	addParam(createParam<XFXWaveSmallKnob>(Vec(0.5*box.size.x - 25.78/2, 141.8 - 25.78/2), module, XFXWaveModule::FREQUENCY_TRIM_PARAM, 0.0, 1.0, 0.5));
-	addInput(createInput<XFXWavePort>(Vec(0.5*box.size.x - 11.635, 177.0 - 10.08), module, XFXWaveModule::FREQUENCY_INPUT));
+	addParam(createParam<XFXWaveSmallKnob>(Vec(290 - 25.78/2, 284.5 - 25.78/2), module, XFXWaveModule::MOD3_AMOUNT_PARAM, 0.0, 1.0, 0.0));
+	addInput(createInput<XFXWavePort>(Vec(322 - 11.635, 284.5 - 10.08), module, XFXWaveModule::MOD3_AMOUNT_INPUT));
+	addParam(createParam<XFXWaveSwitch>(Vec(357 - 12.13/2, 250.5 - 20.56/2), module, XFXWaveModule::MOD3_POST_PARAM, 0.0, 1.0, 0.0));
 
-	addParam(createParam<XFXWaveMediumKnob>(Vec(0.8*box.size.x - 39.74/2, 94.3 - 39.74/2), module, XFXWaveModule::RESONANCE_PARAM, 0.0, 1.0, 0.0));
-	addParam(createParam<XFXWaveSmallKnob>(Vec(0.8*box.size.x - 25.78/2, 141.8 - 25.78/2), module, XFXWaveModule::RESONANCE_TRIM_PARAM, 0.0, 1.0, 0.5));
-	addInput(createInput<XFXWavePort>(Vec(0.8*box.size.x - 11.635, 177.0 - 10.08), module, XFXWaveModule::RESONANCE_INPUT));
+	addInput(createInput<XFXWavePort>(Vec(262.3 - 11.635, 328 - 10.08), module, XFXWaveModule::FREQUENCY_INPUT));
+	addInput(createInput<XFXWavePort>(Vec(290.0 - 11.635, 328 - 10.08), module, XFXWaveModule::FM_INPUT));
 
-	addParam(createParam<XFXWaveMediumKnob>(Vec(box.size.x/2 - 39.74/2, 270 - 39.74/2), module, XFXWaveModule::MIX_PARAM, 0.0, 1.0, 1.0));
-	addInput(createInput<XFXWavePort>(Vec(box.size.x/2 - 50 - 11.635, 270 - 10.08), module, XFXWaveModule::MODE_INPUT));
-	addInput(createInput<XFXWavePort>(Vec(box.size.x/2 + 50 - 11.635, 270 - 10.08), module, XFXWaveModule::MIX_INPUT));
-
-	addInput(createInput<XFXWavePort>(Vec(33.5 - 11.635, 320.6 - 10.08), module, XFXWaveModule::IN1_INPUT));
-	addInput(createInput<XFXWavePort>(Vec(61.5 - 11.635, 320.6 - 10.08), module, XFXWaveModule::IN2_INPUT));
-
-	addOutput(createOutput<XFXWavePort>(Vec(145.5 - 11.635, 320.6 - 10.08), module, XFXWaveModule::OUT1_OUTPUT));
-	addOutput(createOutput<XFXWavePort>(Vec(173.8 - 11.635, 320.6 - 10.08), module, XFXWaveModule::OUT2_OUTPUT));
-*/
+	addOutput(createOutput<XFXWavePort>(Vec(329.0 - 11.635, 328 - 10.08), module, XFXWaveModule::OUT1_OUTPUT));
+	addOutput(createOutput<XFXWavePort>(Vec(356.7 - 11.635, 328 - 10.08), module, XFXWaveModule::OUT1_OUTPUT));
 }
