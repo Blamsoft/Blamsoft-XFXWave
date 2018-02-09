@@ -7,4 +7,5 @@ typedef TJBox_UInt32 uint4x32 __attribute__((__vector_size__(16)));
 const float4x32 zeros = {0.0, 0.0, 0.0, 0.0};
 const float4x32 ones = {1.0, 1.0, 1.0, 1.0};
 const float4x32 halfs = {0.5, 0.5, 0.5, 0.5};
+const float4x32 sixtyfours = {64.0, 64.0, 64.0, 64.0};
 #endif

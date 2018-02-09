@@ -52433,3 +52433,32 @@ const unsigned int tanh_table[524289] = {
     0x3F7FFFFC, 0x3F7FFFFC, 0x3F7FFFFC, 0x3F7FFFFC, 0x3F7FFFFC, 0x3F7FFFFC, 0x3F7FFFFC, 0x3F7FFFFC, 0x3F7FFFFC, 
 };
 
+inline TJBox_Float32 tanh_lookup(TJBox_Float32 x) {
+	if (x < 0) {
+		x = -x;
+		TJBox_Float32 findex = x*TANH_TABLE_MULT;
+		int floored = (int)findex;
+		if (floored > TANH_TABLE_SIZE-2) { 
+			return -1.0f;
+		}
+		else {
+			TJBox_Float32 frac = findex - floored; 
+			TJBox_Float32 val_1 = *(TJBox_Float32*)(tanh_table+floored);
+			TJBox_Float32 val_2 = *(TJBox_Float32*)(tanh_table+floored+1);
+			return -((1 - frac)*val_1 + frac*val_2);
+		}
+	}
+	else {
+		TJBox_Float32 findex = x*TANH_TABLE_MULT;
+		int floored = (int)findex;
+		if (floored > TANH_TABLE_SIZE-2) { 
+			return 1.0f;
+		}
+		else {
+			TJBox_Float32 frac = findex - floored;
+			TJBox_Float32 val_1 = *(TJBox_Float32*)(tanh_table+floored);
+			TJBox_Float32 val_2 = *(TJBox_Float32*)(tanh_table+floored+1);
+			return (1 - frac)*val_1 + frac*val_2;
+		}
+	}
+}

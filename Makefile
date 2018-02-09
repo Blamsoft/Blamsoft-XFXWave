@@ -12,6 +12,7 @@ LDFLAGS +=
 
 # Add .cpp and .c files to the build
 SOURCES += $(wildcard src/*.cpp)
+SOURCES += $(wildcard src/*.c)
 
 # Add files to the ZIP package when running `make dist`
 DISTRIBUTABLES += $(wildcard LICENSE*) res $(TARGET)
