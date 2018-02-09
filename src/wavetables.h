@@ -64,12 +64,18 @@ class wavetables_t {
 private:
     // GUI Interface
     class data_t const *const properties;
-    class outputs_t *const outputs;
     // data
+    kiss_fftr_cfg fft_cfg_0;
+	kiss_fftr_cfg ifft_cfg_0;
+	kiss_fftr_cfg fft_cfg_1;
+	kiss_fftr_cfg ifft_cfg_1;
+	kiss_fftr_cfg fft_cfg_2;
+	kiss_fftr_cfg ifft_cfg_2;
     TJBox_Float32 *processed_waveform_pointers[NUM_VOICES][NUM_OSCILLATORS];
     TJBox_Float32 *processed_waveform_pointers_prev[NUM_VOICES][NUM_OSCILLATORS];
     TJBox_Float32 *processed_waveform_cross_fade_buffers[NUM_VOICES][NUM_OSCILLATORS];
     TJBox_Float32 *processed_waveforms[NUM_OSCILLATORS][NUM_CACHED_WAVETABLES];
+    kiss_fft_cpx *processed_waveforms_complex[NUM_OSCILLATORS][NUM_CACHED_WAVETABLES];
     int use_counters[NUM_OSCILLATORS][NUM_CACHED_WAVETABLES];
     int processed_waveforms_wavetable_select[NUM_OSCILLATORS][NUM_CACHED_WAVETABLES];
     int processed_waveforms_wavetable_size[NUM_OSCILLATORS][NUM_CACHED_WAVETABLES];
@@ -87,8 +93,7 @@ private:
     TJBox_Float32 processed_waveforms_magnitude[NUM_OSCILLATORS][NUM_CACHED_WAVETABLES];
     TJBox_Float32 processed_waveforms_phase[NUM_OSCILLATORS][NUM_CACHED_WAVETABLES];
     //TJBox_Float32 processed_waveforms_spectrum[NUM_OSCILLATORS][NUM_CACHED_WAVETABLES];
-    TJBox_Float32 *current_processed_waveform[NUM_VOICES][NUM_OSCILLATORS];
-    TJBox_Float32 *current_processed_waveform_fft[NUM_VOICES][NUM_OSCILLATORS];
+    kiss_fft_cpx *current_processed_waveform_complex[NUM_VOICES][NUM_OSCILLATORS];
     int current_processed_waveform_position[NUM_VOICES][NUM_OSCILLATORS];
     int current_processed_waveform_mod1_amt[NUM_VOICES][NUM_OSCILLATORS];
     int current_processed_waveform_mod2_amt[NUM_VOICES][NUM_OSCILLATORS];
@@ -122,6 +127,7 @@ private:
     TJBox_Float32 raw_waveform_interp(int osc, int pos, TJBox_Float32 index);
     TJBox_Float32 processed_waveform_interp(int voice, int osc, TJBox_Float32 index);
 public:
+    TJBox_Float32 *current_processed_waveform[NUM_VOICES][NUM_OSCILLATORS];
     //TJBox_Float32 spectrum_hash[NUM_OSCILLATORS];
     TJBox_Float32 *raw_waveforms[NUM_OSCILLATORS];
     void display_raw_waveform(int osc, int pos);
@@ -129,15 +135,24 @@ public:
     int wavetable_select[NUM_OSCILLATORS];
     bool reload[NUM_VOICES][NUM_OSCILLATORS];
     
-    wavetables_t(data_t const *const properties_init, outputs_t *const outputs_init) : properties(properties_init), outputs(outputs_init) {
+    wavetables_t(data_t const *const properties_init) : properties(properties_init) {
+        fft_cfg_0 = kiss_fftr_alloc(MIN_TABLE_SIZE<<0, false, 0, 0);
+		ifft_cfg_0 = kiss_fftr_alloc(MIN_TABLE_SIZE<<0, true, 0, 0);
+		fft_cfg_1 = kiss_fftr_alloc(MIN_TABLE_SIZE<<1, false, 0, 0);
+		ifft_cfg_1 = kiss_fftr_alloc(MIN_TABLE_SIZE<<1, true, 0, 0);
+		fft_cfg_2 = kiss_fftr_alloc(MIN_TABLE_SIZE<<2, false, 0, 0);
+		ifft_cfg_2 = kiss_fftr_alloc(MIN_TABLE_SIZE<<2, true, 0, 0);
         for (int osc = 0; osc < NUM_OSCILLATORS; osc++) {
             next_cache_loc[osc] = 0;
             raw_waveforms[osc] = NULL;
             for (int voice = 0; voice < NUM_VOICES; voice++) {
                 current_processed_waveform[voice][osc] = new TJBox_Float32[MAX_TABLE_SIZE];
                 memset(current_processed_waveform[voice][osc], 0, MAX_TABLE_SIZE*sizeof(TJBox_Float32));
-                current_processed_waveform_fft[voice][osc] = new TJBox_Float32[MAX_TABLE_SIZE];
-                memset(current_processed_waveform_fft[voice][osc], 0, MAX_TABLE_SIZE*sizeof(TJBox_Float32));
+                current_processed_waveform_complex[voice][osc] = new kiss_fft_cpx[MAX_TABLE_SIZE/2+1];
+				for (int k = 0; k < MAX_TABLE_SIZE / 2 + 1; k++) {
+					current_processed_waveform_complex[voice][osc][k].r = 0.0;
+					current_processed_waveform_complex[voice][osc][k].i = 0.0;
+				}
                 current_processed_waveform_position[voice][osc] = -1;
                 current_processed_waveform_mod1_amt[voice][osc] = -1;
                 current_processed_waveform_mod2_amt[voice][osc] = -1;
@@ -159,6 +174,11 @@ public:
                 use_counters[osc][j] = 0;
                 processed_waveforms[osc][j] = new TJBox_Float32[MAX_TABLE_SIZE+1];
                 memset(processed_waveforms[osc][j], 0, (MAX_TABLE_SIZE+1)*sizeof(TJBox_Float32));
+                processed_waveforms_complex[osc][j] = new kiss_fft_cpx[MAX_TABLE_SIZE/2+1];
+				for (int k = 0; k < MAX_TABLE_SIZE / 2 + 1; k++) {
+					processed_waveforms_complex[osc][j][k].r = 0.0;
+					processed_waveforms_complex[osc][j][k].i = 0.0;
+				}
                 processed_waveforms_wavetable_select[osc][j] = -1;
                 processed_waveforms_wavetable_size[osc][j] = -1;
                 processed_waveforms_num_harm[osc][j] = -1;
@@ -203,6 +223,28 @@ public:
             fm_sin_table[i] = sin_lookup((TJBox_Float32)i/MAX_TABLE_SIZE);
         }
         lag = new lag_t;
+    }
+
+    ~wavetables_t() {
+		free(fft_cfg_0);
+		free(ifft_cfg_0);
+		free(fft_cfg_1);
+		free(ifft_cfg_1);
+		free(fft_cfg_2);
+		free(ifft_cfg_2);
+        for (int osc = 0; osc < NUM_OSCILLATORS; osc++) {
+            for (int voice = 0; voice < NUM_VOICES; voice++) {
+                delete[] current_processed_waveform[voice][osc];
+                delete[] current_processed_waveform_complex[voice][osc];
+            }
+            for (int j = 0; j < NUM_CACHED_WAVETABLES; j++) {
+                delete[] processed_waveforms[osc][j];
+                delete[] processed_waveforms_complex[osc][j];
+            }
+            for (int voice = 0; voice < NUM_VOICES; voice++) {
+                delete[] processed_waveform_cross_fade_buffers[voice][osc];
+            }
+        }
     }
     
     inline void decrement_use_counters(void) {
@@ -287,17 +329,7 @@ public:
                 }
                 if (current_processed_waveform_position[v][osc] == position &&
                     current_processed_waveform_mod1_amt[v][osc] == mod1_amt &&
-                    current_processed_waveform_mod2_amt[v][osc] == mod2_amt &&
-                    current_processed_waveform_mod3_amt[v][osc] == mod3_amt &&
                     current_processed_waveform_mod1_select[v][osc] == mod1_select &&
-                    current_processed_waveform_mod2_select[v][osc] == mod2_select &&
-                    current_processed_waveform_mod3_select[v][osc] == mod3_select &&
-                    current_processed_waveform_mod_post[v][osc] == mod_post_hash[osc] &&
-                    current_processed_waveform_magnitude[v][osc] == magnitudes_hash[osc] &&
-                    current_processed_waveform_phase[v][osc] == phases_hash[osc] &&
-                    //current_processed_waveform_spectrum[v][osc] == spectrum_hash[osc] &&
-                    current_processed_waveform_eq_offset[v][osc] == eq_offset &&
-                    current_processed_waveform_eq_depth[v][osc] == eq_depth &&
                     current_processed_waveform_wavetable_select[v][osc] == wavetable_select[osc] &&
                     current_processed_waveform_wavetable_size[v][osc] == properties->table_size) {
                     
@@ -306,19 +338,25 @@ public:
                 }
             }
             if (waveform_voice < 0) {
-                update_current_processed_waveform(voice, osc, position, mod1_select, mod2_select, mod3_select, mod1_amt, mod2_amt, mod3_amt);
-                for (int i = 0; i < MIN_TABLE_SIZE<<properties->table_size; i++) {
-                    current_processed_waveform_fft[voice][osc][i] = current_processed_waveform[voice][osc][i];
-                }
-                //JBox_FFTRealForward(9+properties->table_size, current_processed_waveform_fft[voice][osc]);
+				update_current_processed_waveform(voice, osc, position, mod1_select, mod2_select, mod3_select, mod1_amt, mod2_amt, mod3_amt);
+				// JBox_FFTRealForward(9+properties->table_size, current_processed_waveform[voice][osc]);
+				if (properties->table_size == 0) {
+					kiss_fftr(fft_cfg_0, current_processed_waveform[voice][osc], current_processed_waveform_complex[voice][osc]);
+				}
+				else if (properties->table_size == 1) {
+					kiss_fftr(fft_cfg_1, current_processed_waveform[voice][osc], current_processed_waveform_complex[voice][osc]);
+				}
+				else if (properties->table_size == 2) {
+					kiss_fftr(fft_cfg_2, current_processed_waveform[voice][osc], current_processed_waveform_complex[voice][osc]);
+				}
                 // Remove DC
-                current_processed_waveform_fft[voice][osc][0] = 0.0;
-                current_processed_waveform_fft[voice][osc][1] = 0.0;
+                current_processed_waveform_complex[voice][osc][0].r = 0.0;
+                current_processed_waveform_complex[voice][osc][0].i = 0.0;
             }
             else {
                 // use existing waveform
                 for (int i = 0; i < MIN_TABLE_SIZE<<properties->table_size; i++) {
-                    current_processed_waveform_fft[voice][osc][i] = current_processed_waveform_fft[waveform_voice][osc][i];
+                    current_processed_waveform[voice][osc][i] = current_processed_waveform[waveform_voice][osc][i];
                 }
             }
             
@@ -341,18 +379,34 @@ public:
         }
         // Anti-aliasing
         int i = 0;
-        for (i = 0; i < 2+2*num_harm; i++) {
-            processed_waveforms[osc][cache_loc][i] = current_processed_waveform_fft[voice][osc][i];
+        for (i = 0; i < 1+1*num_harm; i++) {
+            processed_waveforms_complex[osc][cache_loc][i].r = current_processed_waveform_complex[voice][osc][i].r;
+            processed_waveforms_complex[osc][cache_loc][i].i = current_processed_waveform_complex[voice][osc][i].i;
         }
-        for (; i < MIN_TABLE_SIZE<<properties->table_size; i++) {
-            processed_waveforms[osc][cache_loc][i] = 0.0;
+        for (; i < (MIN_TABLE_SIZE<<properties->table_size)/2; i++) {
+			processed_waveforms_complex[osc][cache_loc][i].r = 0.0;
+			processed_waveforms_complex[osc][cache_loc][i].i = 0.0;
         }
         // Spectral Filter
         //spectral_filter(processed_waveforms[osc][cache_loc], osc, num_harm, frequency, eq_offset, eq_depth);
         // Convert to time domain
-        //JBox_FFTRealInverse(9+properties->table_size, processed_waveforms[osc][cache_loc]);
-        //spectral_filter_normalize(processed_waveforms[osc][cache_loc], osc);
+        // JBox_FFTRealInverse(9+properties->table_size, processed_waveforms[osc][cache_loc]);
+		if (properties->table_size == 0) {
+			kiss_fftri(ifft_cfg_0, processed_waveforms_complex[osc][cache_loc], processed_waveforms[osc][cache_loc]);
+		}
+		else if (properties->table_size == 1) {
+			kiss_fftri(ifft_cfg_1, processed_waveforms_complex[osc][cache_loc], processed_waveforms[osc][cache_loc]);
+		}
+		else if (properties->table_size == 2) {
+			kiss_fftri(ifft_cfg_2, processed_waveforms_complex[osc][cache_loc], processed_waveforms[osc][cache_loc]);
+		}
+        // Neither the forward nor inverse FFT does any scaling. Here we compensate for that.
+        float scale = 1.0f/(MIN_TABLE_SIZE<<properties->table_size);
+		for (i = 0; i < MIN_TABLE_SIZE<<properties->table_size; i++) {
+			processed_waveforms[osc][cache_loc][i] *= scale;
+		}
         processed_waveforms[osc][cache_loc][MIN_TABLE_SIZE<<properties->table_size] = processed_waveforms[osc][cache_loc][0];
+        //spectral_filter_normalize(processed_waveforms[osc][cache_loc], osc);
         // Store settings for new waveform
         processed_waveforms_num_harm[osc][cache_loc] = num_harm;
         processed_waveforms_position[osc][cache_loc] = position;
@@ -1290,8 +1344,13 @@ public:
         magnitudes_hash[osc] = 0.0;
         phases_hash[osc] = 0.0;
         for (int i = 0; i < NUM_GUI_HARMONICS; i++) {
-            //magnitudes[osc][i] = ascii2num(magnitudes_string + i*8);
-            //phases[osc][i] = ascii2num(phases_string + i*8);
+            if (i == 0) {
+                magnitudes[osc][i] = 1;
+            }
+            else {
+                magnitudes[osc][i] = 0;
+            }
+            phases[osc][i] = 0;
             magnitudes_total[osc] += magnitudes[osc][i];
             magnitudes_hash[osc] += (2*i+1)*magnitudes[osc][i] + (2*i+1)*phases[osc][i];
             phases_hash[osc] += (2*i+1)*phases[osc][i] + (2*i+1)*phases[osc][i];

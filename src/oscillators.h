@@ -141,7 +141,6 @@ private:
     // functions
 	// GUI Interface
 	class data_t const *const properties;
-	class outputs_t *const outputs;
 public:
 	// data
     my_rand_t *my_rand;
@@ -149,7 +148,8 @@ public:
     bool new_note;
     int voice;
 	// Public Interface
-	oscillators_t(data_t const *const properties_init, outputs_t *const outputs_init, wavetables_t *wavetables_init, int voice_init);
+	oscillators_t(data_t const *const properties_init, wavetables_t *wavetables_init, int voice_init);
+    ~oscillators_t();
     
     inline void tick(float4x32 *output, TJBox_Float32 *midi_nums, int my_counter) {
         if (my_counter % OSC_UPDATE_DIVIDER == 0 || force_update) {
@@ -248,10 +248,10 @@ public:
             osc2_pan_mod = 0; //routing->destination_osc2_pan_value(voice);
             osc3_pan_mod = 0; //routing->destination_osc3_pan_value(voice);
             osc4_pan_mod = 0; //routing->destination_osc4_pan_value(voice);
-            osc1_level_mod = 0; //routing->destination_osc1_level_value(voice);
-            osc2_level_mod = 0; //routing->destination_osc2_level_value(voice);
-            osc3_level_mod = 0; //routing->destination_osc3_level_value(voice);
-            osc4_level_mod = 0; //routing->destination_osc4_level_value(voice);
+            osc1_level_mod = 1; //routing->destination_osc1_level_value(voice);
+            osc2_level_mod = 1; //routing->destination_osc2_level_value(voice);
+            osc3_level_mod = 1; //routing->destination_osc3_level_value(voice);
+            osc4_level_mod = 1; //routing->destination_osc4_level_value(voice);
             
             // Density
             // OSC 1
@@ -832,7 +832,7 @@ public:
             int eq_depths[4] = {osc1_eq_depth, osc2_eq_depth, osc3_eq_depth, osc4_eq_depth};
             bool cross_fade = wavetables->load_waveforms(voice, densities, frequencies, positions, mod1_selects, mod2_selects, mod3_selects, mod1_amts, mod2_amts, mod3_amts, eq_offsets, eq_depths);
             if (cross_fade && !force_update) {
-                //WriteDebug("cross fade! position = %d, mod1_amt = %d, mod2_amt = %d, mod3_amt = %d\n", positions[0], mod1_amts[0], mod2_amts[0], mod3_amts[0]);
+                printf("cross fade! position = %d, mod1_amt = %d, mod2_amt = %d, mod3_amt = %d\n", positions[0], mod1_amts[0], mod2_amts[0], mod3_amts[0]);
                 cross_fade_counter = 0;
             }
             
@@ -1503,7 +1503,7 @@ public:
         if (cross_fade_counter < OSC_UPDATE_DIVIDER) {
             cross_fade_counter++;
         }
-        
+       
         float4x32 density_scale_vec = {1.0f, 1.0f, 1.0f, 1.0f};
         float4x32 raw_noise[OSC1_UNISON_DENSITY_MAX];
         
@@ -1565,7 +1565,7 @@ public:
         
         output[0] *= density_scale_vec;
         output[1] *= density_scale_vec;
-        
+       
         /*
         // OSC 1 Karplus-Strong
         if (properties->osc1_mod3_select == OSC1_MOD3_SELECT_PLUCK) {
@@ -1749,14 +1749,11 @@ public:
             output[0][OSC4] += (1.0f - 2.0f*osc4_pan_filtered)*output[1][OSC4];
             output[1][OSC4] *= 2.0f*osc4_pan_filtered;
         }
-        
+       
         mix_vec_filtered = iir_old_vec*mix_vec_filtered + iir_new_vec*mix_vec;
-        output[0] = output[0]*mix_vec;
-        output[1] = output[1]*mix_vec;
-        
-		if (outputs) {
-		}
-        
+        output[0] = output[0]*mix_vec_filtered;
+        output[1] = output[1]*mix_vec_filtered;
+               
         new_note = false;
         force_update = false;
     }

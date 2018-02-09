@@ -1,6 +1,8 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+#include "kiss_fftr.h"
 #include "types.h"
 #include "simd.h"
 #include "properties.h"
@@ -13,8 +15,8 @@
 #include "wavetables.h"
 #include "oscillators.h"
 
-oscillators_t::oscillators_t(data_t const *const properties_init, outputs_t *const outputs_init, wavetables_t *wavetables_init, int voice_init) :
-    wavetables(wavetables_init), properties(properties_init), outputs(outputs_init), voice(voice_init) {
+oscillators_t::oscillators_t(data_t const *const properties_init, wavetables_t *wavetables_init, int voice_init) :
+    wavetables(wavetables_init), properties(properties_init), voice(voice_init) {
     cross_fade_counter = OSC_UPDATE_DIVIDER;
     my_rand = new my_rand_t();
     for (int uni = 0; uni < OSC1_UNISON_DENSITY_MAX; uni++) {
@@ -92,3 +94,11 @@ oscillators_t::oscillators_t(data_t const *const properties_init, outputs_t *con
     osc_mod3_amount_with_cv_with_mod_filtered = zeros;
 }
 
+oscillators_t::~oscillators_t() {
+    delete my_rand;
+    delete oversampler;
+    delete calc_samples[0];
+    delete calc_samples[1];
+    delete out_samples[0];
+    delete out_samples[1];
+}

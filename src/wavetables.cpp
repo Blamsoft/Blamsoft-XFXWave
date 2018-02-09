@@ -1,6 +1,8 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+#include "kiss_fftr.h"
 #include "types.h"
 #include "simd.h"
 #include "properties.h"
