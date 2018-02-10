@@ -118,7 +118,7 @@ struct XFXWaveModule : Module {
 		MOD1_POST_PARAM,
 		MOD2_POST_PARAM,
 		MOD3_POST_PARAM,
-		BROWSE_BUTTON_PARAM,
+		FM_PARAM,
 		NUM_PARAMS
 	};
 	enum InputIds {
@@ -127,7 +127,7 @@ struct XFXWaveModule : Module {
 		MOD1_AMOUNT_INPUT,
 		MOD2_AMOUNT_INPUT,
 		MOD3_AMOUNT_INPUT,
-		FREQUENCY_INPUT,
+		PITCH_INPUT,
 		FM_INPUT,
 		NUM_INPUTS
 	};
@@ -218,6 +218,7 @@ struct XFXWaveModule : Module {
 
 	void randomize() override {
 		settings.wavetable = rand() % NUM_WAVETABLES;
+		loadWavetable();
 		settings.mod1_mode = rand() % NUM_MOD_MODES;
 		settings.mod2_mode = rand() % NUM_MOD_MODES;
 		settings.mod3_mode = rand() % NUM_MOD_MODES;
@@ -225,6 +226,7 @@ struct XFXWaveModule : Module {
 
 	void reset() override {
 		settings.wavetable = 0;
+		loadWavetable();
 		settings.mod1_mode = 0;
 		settings.mod2_mode = 0;
 		settings.mod3_mode = 0;
@@ -399,7 +401,7 @@ void XFXWaveModule::step() {
 	float4x32 output[2];
 	output[0] = zeros;
 	output[1] = zeros;
-	float midi_nums[] = {(float)(60 + 12.0*inputs[FREQUENCY_INPUT].value), 60, 60, 60};
+	float midi_nums[] = {(float)(60 + 12.0*inputs[PITCH_INPUT].value), 60, 60, 60};
 	oscillators->tick(output, midi_nums, 0);
 
 	outputs[OUT1_OUTPUT].value = 13*output[0][OSC1];
@@ -1050,10 +1052,10 @@ XFXWaveModuleWidget::XFXWaveModuleWidget() {
 	addParam(createParam<XFXWaveSmallSnapKnob>(Vec(169 - 25.78/2, 164 - 25.78/2), module, XFXWaveModule::DENSITY_PARAM, 1.0, 8.0, 1.0));
 	addParam(createParam<XFXWaveSmallKnob>(Vec(169 - 25.78/2, 216 - 25.78/2), module, XFXWaveModule::SPREAD_PARAM, 0.0, 1.0, 0.5));
 
-	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 91 + 0.0*(293 - 91) - 39.74/2), module, XFXWaveModule::OCTAVE_PARAM, -3.0, 3.0, 0.0));
-	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 91 + 0.33*(293 - 91) - 39.74/2), module, XFXWaveModule::SEMI_PARAM, -11.0, 11.0, 0.0));
-	addParam(createParam<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 91 + 0.66*(293 - 91) - 39.74/2), module, XFXWaveModule::FINE_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 91 + 1.0*(293 - 91)  - 39.74/2), module, XFXWaveModule::LEVEL_PARAM, 0.0, 1.0, 0.7));
+	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 89 + 0.0*(283 - 89) - 39.74/2), module, XFXWaveModule::OCTAVE_PARAM, -3.0, 3.0, 0.0));
+	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 89 + 0.33*(283 - 89) - 39.74/2), module, XFXWaveModule::SEMI_PARAM, -11.0, 11.0, 0.0));
+	addParam(createParam<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 89 + 0.66*(283 - 89) - 39.74/2), module, XFXWaveModule::FINE_PARAM, 0.0, 1.0, 0.5));
+	addParam(createParam<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 89 + 1.0*(283 - 89)  - 39.74/2), module, XFXWaveModule::LEVEL_PARAM, 0.0, 1.0, 0.7));
 
 	addParam(createParam<XFXWaveSmallKnob>(Vec(290 - 25.78/2, 108.5 - 25.78/2), module, XFXWaveModule::MOD1_AMOUNT_PARAM, 0.0, 1.0, 0.0));
 	addInput(createInput<XFXWavePort>(Vec(322 - 11.635, 108.5 - 10.08), module, XFXWaveModule::MOD1_AMOUNT_INPUT));
@@ -1067,8 +1069,9 @@ XFXWaveModuleWidget::XFXWaveModuleWidget() {
 	addInput(createInput<XFXWavePort>(Vec(322 - 11.635, 284.5 - 10.08), module, XFXWaveModule::MOD3_AMOUNT_INPUT));
 	addParam(createParam<XFXWaveSwitch>(Vec(357 - 12.13/2, 250.5 - 20.56/2), module, XFXWaveModule::MOD3_POST_PARAM, 0.0, 1.0, 0.0));
 
-	addInput(createInput<XFXWavePort>(Vec(262.3 - 11.635, 328 - 10.08), module, XFXWaveModule::FREQUENCY_INPUT));
-	addInput(createInput<XFXWavePort>(Vec(290.0 - 11.635, 328 - 10.08), module, XFXWaveModule::FM_INPUT));
+	addInput(createInput<XFXWavePort>(Vec(264.3 - 11.635, 328 - 10.08), module, XFXWaveModule::FM_INPUT));
+	addParam(createParam<XFXWaveSmallKnob>(Vec(232.3 - 25.78/2, 328 - 25.78/2), module, XFXWaveModule::FM_PARAM, 0.0, 1.0, 0.5));
+	addInput(createInput<XFXWavePort>(Vec(292.0 - 11.635, 328 - 10.08), module, XFXWaveModule::PITCH_INPUT));
 
 	addOutput(createOutput<XFXWavePort>(Vec(329.0 - 11.635, 328 - 10.08), module, XFXWaveModule::OUT1_OUTPUT));
 	addOutput(createOutput<XFXWavePort>(Vec(356.7 - 11.635, 328 - 10.08), module, XFXWaveModule::OUT2_OUTPUT));
