@@ -1565,149 +1565,7 @@ public:
         
         output[0] *= density_scale_vec;
         output[1] *= density_scale_vec;
-       
-        /*
-        // OSC 1 Karplus-Strong
-        if (properties->osc1_mod3_select == OSC1_MOD3_SELECT_PLUCK) {
-            TJBox_Float32 ks_output[2];
-            ks_output[0] = 0.0;
-            ks_output[1] = 0.0;
-            
-            if (new_note) {
-                for (int uni = 0; uni < OSC1_UNISON_DENSITY_MAX; uni++) {
-                    karplus_strong_counters[uni][OSC1] = 0;
-                    karplus_strong_buffers[uni][OSC1]->clear();
-                }
-            }
-            for (int uni = 0; uni < properties->osc1_unison_density_value; uni++) {
-                TJBox_Float32 delay = 1.0f/frequencies[uni][OSC1];
-                if (karplus_strong_counters[uni][OSC1] <= delay+1) {
-                    TJBox_Float32 input = (1.0f - osc1_noise_filtered_with_mod)*raw_output[uni][OSC1] + osc1_noise_filtered_with_mod*1.5f*raw_noise[uni][OSC1];
-                    karplus_strong_buffers[uni][OSC1]->pushSample(input);
-                    karplus_strong_buffers[uni][OSC1]->popSample();
-                    ks_output[0] += spread_left_mult[uni][OSC1]*input;
-                    ks_output[1] += spread_right_mult[uni][OSC1]*input;
-                    karplus_strong_counters[uni][OSC1]++;
-                }
-                else {
-                    TJBox_Float32 ks_sample = 0.5f*karplus_strong_buffers[uni][OSC1]->delayed(delay-1.5f) + 0.5f*karplus_strong_buffers[uni][OSC1]->delayed(delay-0.5f);
-                    TJBox_Float32 a = expf(1.1f*osc_mod3_amount_with_cv_with_mod_filtered[OSC1]*-2*PI/frequencies_filtered[uni][OSC1]/INTERNAL_SAMPLE_RATE);
-                    karplus_strong_buffers[uni][OSC1]->pushSample(a*ks_sample);
-                    karplus_strong_buffers[uni][OSC1]->popSample();
-                    ks_output[0] += spread_left_mult[uni][OSC1]*ks_sample;
-                    ks_output[1] += spread_right_mult[uni][OSC1]*ks_sample;
-                }
-            }
-            output[0][OSC1] = ks_output[0];
-            output[1][OSC1] = ks_output[1];
-        }
-        
-        // OSC 2 Karplus-Strong
-        if (properties->osc2_mod3_select == OSC2_MOD3_SELECT_PLUCK) {
-            TJBox_Float32 ks_output[2];
-            ks_output[0] = 0.0;
-            ks_output[1] = 0.0;
-            
-            if (new_note) {
-                for (int uni = 0; uni < OSC2_UNISON_DENSITY_MAX; uni++) {
-                    karplus_strong_counters[uni][OSC2] = 0;
-                    karplus_strong_buffers[uni][OSC2]->clear();
-                }
-            }
-            for (int uni = 0; uni < properties->osc2_unison_density_value; uni++) {
-                TJBox_Float32 delay = 1.0f/frequencies[uni][OSC2];
-                if (karplus_strong_counters[uni][OSC2] <= delay+1) {
-                    TJBox_Float32 input = (1.0f - osc2_noise_filtered_with_mod)*raw_output[uni][OSC2] + osc2_noise_filtered_with_mod*1.5f*raw_noise[uni][OSC2];
-                    karplus_strong_buffers[uni][OSC2]->pushSample(input);
-                    karplus_strong_buffers[uni][OSC2]->popSample();
-                    ks_output[0] += spread_left_mult[uni][OSC2]*input;
-                    ks_output[1] += spread_right_mult[uni][OSC2]*input;
-                    karplus_strong_counters[uni][OSC2]++;
-                }
-                else {
-                    TJBox_Float32 ks_sample = 0.5f*karplus_strong_buffers[uni][OSC2]->delayed(delay-1.5f) + 0.5f*karplus_strong_buffers[uni][OSC2]->delayed(delay-0.5f);
-                    TJBox_Float32 a = expf(1.1f*osc_mod3_amount_with_cv_with_mod_filtered[OSC2]*-2*PI/frequencies_filtered[uni][OSC2]/INTERNAL_SAMPLE_RATE);
-                    karplus_strong_buffers[uni][OSC2]->pushSample(a*ks_sample);
-                    karplus_strong_buffers[uni][OSC2]->popSample();
-                    ks_output[0] += spread_left_mult[uni][OSC2]*ks_sample;
-                    ks_output[1] += spread_right_mult[uni][OSC2]*ks_sample;
-                }
-            }
-            output[0][OSC2] = ks_output[0];
-            output[1][OSC2] = ks_output[1];
-        }
-        
-        // OSC 3 Karplus-Strong
-        if (properties->osc3_mod3_select == OSC3_MOD3_SELECT_PLUCK) {
-            TJBox_Float32 ks_output[2];
-            ks_output[0] = 0.0;
-            ks_output[1] = 0.0;
-            
-            if (new_note) {
-                for (int uni = 0; uni < OSC3_UNISON_DENSITY_MAX; uni++) {
-                    karplus_strong_counters[uni][OSC3] = 0;
-                    karplus_strong_buffers[uni][OSC3]->clear();
-                }
-            }
-            for (int uni = 0; uni < properties->osc3_unison_density_value; uni++) {
-                TJBox_Float32 delay = 1.0f/frequencies[uni][OSC3];
-                if (karplus_strong_counters[uni][OSC3] <= delay+1) {
-                    TJBox_Float32 input = (1.0f - osc3_noise_filtered_with_mod)*raw_output[uni][OSC3] + osc3_noise_filtered_with_mod*1.5f*raw_noise[uni][OSC3];
-                    karplus_strong_buffers[uni][OSC3]->pushSample(input);
-                    karplus_strong_buffers[uni][OSC3]->popSample();
-                    ks_output[0] += spread_left_mult[uni][OSC3]*input;
-                    ks_output[1] += spread_right_mult[uni][OSC3]*input;
-                    karplus_strong_counters[uni][OSC3]++;
-                }
-                else {
-                    TJBox_Float32 ks_sample = 0.5f*karplus_strong_buffers[uni][OSC3]->delayed(delay-1.5f) + 0.5f*karplus_strong_buffers[uni][OSC3]->delayed(delay-0.5f);
-                    TJBox_Float32 a = expf(1.1f*osc_mod3_amount_with_cv_with_mod_filtered[OSC3]*-2*PI/frequencies_filtered[uni][OSC3]/INTERNAL_SAMPLE_RATE);
-                    karplus_strong_buffers[uni][OSC3]->pushSample(a*ks_sample);
-                    karplus_strong_buffers[uni][OSC3]->popSample();
-                    ks_output[0] += spread_left_mult[uni][OSC3]*ks_sample;
-                    ks_output[1] += spread_right_mult[uni][OSC3]*ks_sample;
-                }
-            }
-            output[0][OSC3] = ks_output[0];
-            output[1][OSC3] = ks_output[1];
-        }
-        
-        // OSC 4 Karplus-Strong
-        if (properties->osc4_mod3_select == OSC4_MOD3_SELECT_PLUCK) {
-            TJBox_Float32 ks_output[2];
-            ks_output[0] = 0.0;
-            ks_output[1] = 0.0;
-            
-            if (new_note) {
-                for (int uni = 0; uni < OSC4_UNISON_DENSITY_MAX; uni++) {
-                    karplus_strong_counters[uni][OSC4] = 0;
-                    karplus_strong_buffers[uni][OSC4]->clear();
-                }
-            }
-            for (int uni = 0; uni < properties->osc4_unison_density_value; uni++) {
-                TJBox_Float32 delay = 1.0f/frequencies[uni][OSC4];
-                if (karplus_strong_counters[uni][OSC4] <= delay+1) {
-                    TJBox_Float32 input = (1.0f - osc4_noise_filtered_with_mod)*raw_output[uni][OSC4] + osc4_noise_filtered_with_mod*1.5f*raw_noise[uni][OSC4];
-                    karplus_strong_buffers[uni][OSC4]->pushSample(input);
-                    karplus_strong_buffers[uni][OSC4]->popSample();
-                    ks_output[0] += spread_left_mult[uni][OSC4]*input;
-                    ks_output[1] += spread_right_mult[uni][OSC4]*input;
-                    karplus_strong_counters[uni][OSC4]++;
-                }
-                else {
-                    TJBox_Float32 ks_sample = 0.5f*karplus_strong_buffers[uni][OSC4]->delayed(delay-1.5f) + 0.5f*karplus_strong_buffers[uni][OSC4]->delayed(delay-0.5f);
-                    TJBox_Float32 a = expf(1.1f*osc_mod3_amount_with_cv_with_mod_filtered[OSC4]*-2*PI/frequencies_filtered[uni][OSC4]/INTERNAL_SAMPLE_RATE);
-                    karplus_strong_buffers[uni][OSC4]->pushSample(a*ks_sample);
-                    karplus_strong_buffers[uni][OSC4]->popSample();
-                    ks_output[0] += spread_left_mult[uni][OSC4]*ks_sample;
-                    ks_output[1] += spread_right_mult[uni][OSC4]*ks_sample;
-                }
-            }
-            output[0][OSC4] = ks_output[0];
-            output[1][OSC4] = ks_output[1];
-        }
-        */
-        
+              
         // Pan
         // OSC 1
         TJBox_Float32 osc1_pan_filtered = clip(properties->osc1_pan_filtered + 0.5f*osc1_pan_mod);
@@ -1753,7 +1611,7 @@ public:
         mix_vec_filtered = iir_old_vec*mix_vec_filtered + iir_new_vec*mix_vec;
         output[0] = output[0]*mix_vec_filtered;
         output[1] = output[1]*mix_vec_filtered;
-               
+              
         new_note = false;
         force_update = false;
     }

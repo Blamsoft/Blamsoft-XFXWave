@@ -364,6 +364,7 @@ void XFXWaveModule::step() {
 	properties->osc1_unison_detune = params[DETUNE_PARAM].value;
 	properties->osc1_unison_spread = params[SPREAD_PARAM].value;
 	properties->osc1_unison_blend = 1.0f;
+	properties->osc1_kbd = 1.0f;
 	properties->osc1_octave_value = params[OCTAVE_PARAM].value;
 	properties->osc1_semi_value = params[SEMI_PARAM].value;
 	properties->osc1_fine = params[FINE_PARAM].value;
@@ -398,11 +399,11 @@ void XFXWaveModule::step() {
 	float4x32 output[2];
 	output[0] = zeros;
 	output[1] = zeros;
-	float midi_nums[] = {60, 60, 60, 60};
+	float midi_nums[] = {(float)(60 + 12.0*inputs[FREQUENCY_INPUT].value), 60, 60, 60};
 	oscillators->tick(output, midi_nums, 0);
 
-	outputs[OUT1_OUTPUT].value = output[0][OSC1];
-	outputs[OUT2_OUTPUT].value = output[1][OSC1];
+	outputs[OUT1_OUTPUT].value = 13*output[0][OSC1];
+	outputs[OUT2_OUTPUT].value = 13*output[1][OSC1];
 }
 
 struct XFXWaveLargeKnob : SVGKnob {
