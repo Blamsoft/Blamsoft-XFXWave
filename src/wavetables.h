@@ -1307,50 +1307,91 @@ public:
     
     inline void mod_even(TJBox_Float32 *waveform, TJBox_Float32 amount) {
         //JBox_FFTRealForward(9+properties->table_size, waveform);
+        kiss_fft_cpx waveform_complex[MAX_TABLE_SIZE/2+1];
+        for (int k = 0; k < MAX_TABLE_SIZE / 2 + 1; k++) {
+            waveform_complex[k].r = 0.0;
+            waveform_complex[k].i = 0.0;
+        }
+        if (properties->table_size == 0) {
+            kiss_fftr(fft_cfg_0, waveform, waveform_complex);
+        }
+        else if (properties->table_size == 1) {
+            kiss_fftr(fft_cfg_1, waveform, waveform_complex);
+        }
+        else if (properties->table_size == 2) {
+            kiss_fftr(fft_cfg_2, waveform, waveform_complex);
+        }
         for (int i = 1; i < (MIN_TABLE_SIZE<<properties->table_size)/2; i++) {
             if ((i+1) % 2 == 0) {
                 complex_t complex_value;
-                complex_value.a = waveform[2*i+0];
-                complex_value.b = waveform[2*i+1];
+                complex_value.a = waveform_complex[i].r;
+                complex_value.b = waveform_complex[i].i;
                 complex_value.calc_polar();
                 complex_value.mag *= (1.0f - amount);
                 complex_value.calc_cartesian();
-                waveform[2*i+0] = complex_value.a;
-                waveform[2*i+1] = complex_value.b;
+                waveform_complex[i].r = complex_value.a;
+                waveform_complex[i].i = complex_value.b;
             }
         }
         //JBox_FFTRealInverse(9+properties->table_size, waveform);
+        if (properties->table_size == 0) {
+			kiss_fftri(ifft_cfg_0, waveform_complex, waveform);
+		}
+		else if (properties->table_size == 1) {
+			kiss_fftri(ifft_cfg_1, waveform_complex, waveform);
+		}
+		else if (properties->table_size == 2) {
+			kiss_fftri(ifft_cfg_2, waveform_complex, waveform);
+		}
     }
 
     inline void mod_odd(TJBox_Float32 *waveform, TJBox_Float32 amount) {
         //JBox_FFTRealForward(9+properties->table_size, waveform);
+        kiss_fft_cpx waveform_complex[MAX_TABLE_SIZE/2+1];
+        for (int k = 0; k < MAX_TABLE_SIZE / 2 + 1; k++) {
+            waveform_complex[k].r = 0.0;
+            waveform_complex[k].i = 0.0;
+        }
+        if (properties->table_size == 0) {
+            kiss_fftr(fft_cfg_0, waveform, waveform_complex);
+        }
+        else if (properties->table_size == 1) {
+            kiss_fftr(fft_cfg_1, waveform, waveform_complex);
+        }
+        else if (properties->table_size == 2) {
+            kiss_fftr(fft_cfg_2, waveform, waveform_complex);
+        }
         for (int i = 1; i < (MIN_TABLE_SIZE<<properties->table_size)/2; i++) {
             if ((i+0) % 2 == 0) {
                 complex_t complex_value;
-                complex_value.a = waveform[2*i+0];
-                complex_value.b = waveform[2*i+1];
+                complex_value.a = waveform_complex[i].r;
+                complex_value.b = waveform_complex[i].i;
                 complex_value.calc_polar();
                 complex_value.mag *= (1.0f - amount);
                 complex_value.calc_cartesian();
-                waveform[2*i+0] = complex_value.a;
-                waveform[2*i+1] = complex_value.b;
+                waveform_complex[i].r = complex_value.a;
+                waveform_complex[i].i = complex_value.b;
             }
         }
         //JBox_FFTRealInverse(9+properties->table_size, waveform);
+        if (properties->table_size == 0) {
+			kiss_fftri(ifft_cfg_0, waveform_complex, waveform);
+		}
+		else if (properties->table_size == 1) {
+			kiss_fftri(ifft_cfg_1, waveform_complex, waveform);
+		}
+		else if (properties->table_size == 2) {
+			kiss_fftri(ifft_cfg_2, waveform_complex, waveform);
+		}
     }
     
-    void load_gui_harmonics(int osc, char const *magnitudes_string, char const *phases_string) {
+    void load_gui_harmonics(int osc, float *magnitudes_from_gui, float *phases_from_gui) {
         magnitudes_total[osc] = 0.0;
         magnitudes_hash[osc] = 0.0;
         phases_hash[osc] = 0.0;
         for (int i = 0; i < NUM_GUI_HARMONICS; i++) {
-            if (i == 0) {
-                magnitudes[osc][i] = 1;
-            }
-            else {
-                magnitudes[osc][i] = 0;
-            }
-            phases[osc][i] = 0;
+            magnitudes[osc][i] = magnitudes_from_gui[i];
+            phases[osc][i] = phases_from_gui[i];
             magnitudes_total[osc] += magnitudes[osc][i];
             magnitudes_hash[osc] += (2*i+1)*magnitudes[osc][i] + (2*i+1)*phases[osc][i];
             phases_hash[osc] += (2*i+1)*phases[osc][i] + (2*i+1)*phases[osc][i];
@@ -1385,6 +1426,14 @@ public:
         }
         if (properties->version > 0) {
             // normalize
+            for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
+                if (output[j] < my_min) {
+                    my_min = output[j];
+                }
+                if (output[j] > my_max) {
+                    my_max = output[j];
+                }
+            }
             // x = x - (x_max + x_min)/2;
             if (my_max - my_min > 1e-4) {
                 for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
@@ -1402,6 +1451,11 @@ public:
             if (my_abs_max > 0.0) {
                 for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
                     waveform[j] = output[j]/my_abs_max;
+                }
+            }
+            else {
+                for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
+                    waveform[j] = 0.0;
                 }
             }
         }

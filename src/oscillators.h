@@ -151,13 +151,14 @@ public:
 	oscillators_t(data_t const *const properties_init, wavetables_t *wavetables_init, int voice_init);
     ~oscillators_t();
     
-    inline void tick(float4x32 *output, TJBox_Float32 *midi_nums, int my_counter) {
+    inline void tick(float4x32 *output, TJBox_Float32 *midi_nums, float fm_input, bool fm_input_active, int my_counter) {
         if (my_counter % OSC_UPDATE_DIVIDER == 0 || force_update) {
             // slow rate
-            calc_linear_fm_used();
-            calc_rm_used();
-            calc_pluck_used();
-            
+            //calc_linear_fm_used();
+            linear_fm_used = fm_input_active;
+            //calc_rm_used();
+            //calc_pluck_used();
+
             oversample_factor = 1;
             if (linear_fm_used || rm_used) {
                 if (properties->table_size == TABLE_SIZE_HIGH) {
@@ -832,7 +833,7 @@ public:
             int eq_depths[4] = {osc1_eq_depth, osc2_eq_depth, osc3_eq_depth, osc4_eq_depth};
             bool cross_fade = wavetables->load_waveforms(voice, densities, frequencies, positions, mod1_selects, mod2_selects, mod3_selects, mod1_amts, mod2_amts, mod3_amts, eq_offsets, eq_depths);
             if (cross_fade && !force_update) {
-                printf("cross fade! position = %d, mod1_amt = %d, mod2_amt = %d, mod3_amt = %d\n", positions[0], mod1_amts[0], mod2_amts[0], mod3_amts[0]);
+                //printf("cross fade! position = %d, mod1_amt = %d, mod2_amt = %d, mod3_amt = %d\n", positions[0], mod1_amts[0], mod2_amts[0], mod3_amts[0]);
                 cross_fade_counter = 0;
             }
             
@@ -1235,7 +1236,7 @@ public:
         
         // Linear FM
         float4x32 fm_phase = zeros;
-        
+      
         if (linear_fm_used) {
             if (properties->osc1_mod3_select == OSC1_MOD3_SELECT_FM_1) {
                 fm_phase[OSC1] = 2.0f*osc_mod3_amount_with_cv_with_mod_filtered[OSC1]*output_for_fm_rm[OSC1];
@@ -1292,7 +1293,9 @@ public:
                 fm_phase[OSC4] = 2.0f*osc_mod3_amount_with_cv_with_mod_filtered[OSC4]*output_for_fm_rm[OSC4];
                 fm_phase[OSC4] *= 0.068f;
             }
-            
+
+            fm_phase[OSC1] = fm_input;
+
             if (fm_phase[OSC1] < -32.0f) {
                 fm_phase[OSC1] = -32.0f;
             }
@@ -1518,25 +1521,25 @@ public:
                     if (osc1_noise_filtered_with_mod > 0.0) {
                         noise_sample_vec[0] = noise->tick();
                     }
-                    density_scale_vec[0] *= 0.97f;
+                    //density_scale_vec[0] *= 0.97f;
                 }
                 if (uni < properties->osc2_unison_density_value) {
                     if (osc2_noise_filtered_with_mod > 0.0) {
                         noise_sample_vec[1] = noise->tick();
                     }
-                    density_scale_vec[1] *= 0.97f;
+                    //density_scale_vec[1] *= 0.97f;
                 }
                 if (uni < properties->osc3_unison_density_value) {
                     if (osc3_noise_filtered_with_mod > 0.0) {
                         noise_sample_vec[2] = noise->tick();
                     }
-                    density_scale_vec[2] *= 0.97f;
+                    //density_scale_vec[2] *= 0.97f;
                 }
                 if (uni < properties->osc4_unison_density_value) {
                     if (osc4_noise_filtered_with_mod > 0.0) {
                         noise_sample_vec[3] = noise->tick();
                     }
-                    density_scale_vec[3] *= 0.97f;
+                    //density_scale_vec[3] *= 0.97f;
                 }
                 raw_noise[uni] = noise_sample_vec;
                 noise_vec[0] += spread_left_mult[uni]*noise_sample_vec;
