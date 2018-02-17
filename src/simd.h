@@ -9,7 +9,7 @@ const float4x32 ones = {1.0, 1.0, 1.0, 1.0};
 const float4x32 halfs = {0.5, 0.5, 0.5, 0.5};
 const float4x32 sixtyfours = {64.0, 64.0, 64.0, 64.0};
 
-#if (!defined(__builtin_convertvector))
+#if (!defined(__llvm__))
 #define __builtin_convertvector(value, type) convert_to_##type(value)
 
 inline float4x32 convert_to_float4x32(int4x32 value) {

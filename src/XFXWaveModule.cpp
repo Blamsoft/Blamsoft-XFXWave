@@ -461,6 +461,12 @@ void XFXWaveModule::step() {
 
 	((data_t *const)properties)->tick(1);
 
+	float4x32 output[2];
+	output[0] = zeros;
+	output[1] = zeros;
+	float midi_nums[] = {(float)(60 + 12.0*inputs[PITCH_INPUT].value), 60, 60, 60};
+	oscillators->tick(output, midi_nums, 2*params[FM_PARAM].value*inputs[FM_INPUT].value, inputs[FM_INPUT].active, my_counter);
+
 	if (my_counter == UPDATE_DIVIDER) {
 		int osc1_mod1_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod1_amount_with_cv + 0.5f);
 		int osc1_mod2_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod2_amount_with_cv + 0.5f);
@@ -474,13 +480,7 @@ void XFXWaveModule::step() {
 		my_counter = 0;
     }
 	my_counter++;
-
-	float4x32 output[2];
-	output[0] = zeros;
-	output[1] = zeros;
-	float midi_nums[] = {(float)(60 + 12.0*inputs[PITCH_INPUT].value), 60, 60, 60};
-	oscillators->tick(output, midi_nums, 2*params[FM_PARAM].value*inputs[FM_INPUT].value, inputs[FM_INPUT].active, my_counter);
-
+	
 	outputs[OUT1_OUTPUT].value = 13*output[0][OSC1];
 	outputs[OUT2_OUTPUT].value = 13*output[1][OSC1];
 }
