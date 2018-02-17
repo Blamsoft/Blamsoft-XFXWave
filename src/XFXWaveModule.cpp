@@ -15,7 +15,7 @@
 #include "oscillators.h"
 
 #define NUM_MOD_MODES 26
-#define NUM_WAVETABLES 67
+#define NUM_WAVETABLES 70
 #define WAVETABLE_FRAME_SIZE 2048
 #define WAVETABLE_NUM_FRAMES 256
 #define UPDATE_DIVIDER 1024
@@ -24,7 +24,10 @@
 
 static const char *wavetable_files[] = {
     "Basic Waves.wav",
-    "Basic PWM.wav",
+    "Basic PWM 0 to 100.wav",
+	"Basic PWM 5 to 95.wav",
+	"Basic PWM 10 to 90.wav",
+	"Basic PWM 15 to 85.wav",
     "Digital 1.wav",
     "Digital 2.wav",
     "Digital 3.wav",
@@ -605,7 +608,10 @@ static const char *mod_menu_names[] = {
 
 static const char *wavetable_menu_names[] = {
 	"Basic Waves",
-	"Basic PWM",
+	"PWM 0-100",
+	"PWM 5-95",
+	"PWM 10-90",
+	"PWM 15-85",
 	"Digital 1",
 	"Digital 2",
 	"Digital 3",
@@ -688,12 +694,24 @@ struct XFXWavetableDisplayItem : MenuItem {
 	}
 };
 
+struct PWMMenu : MenuItem {
+	XFXWaveModule *module;
+
+	Menu *createChildMenu() override {
+		Menu *menu = new Menu();
+		for (int i = 1; i < 5; i++) {
+			menu->addChild(construct<XFXWavetableDisplayItem>(&MenuEntry::text, wavetable_menu_names[i], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, i));
+		}
+		return menu;
+	}
+};
+
 struct DigitalMenu : MenuItem {
 	XFXWaveModule *module;
 
 	Menu *createChildMenu() override {
 		Menu *menu = new Menu();
-		for (int i = 2; i < 8; i++) {
+		for (int i = 5; i < 11; i++) {
 			menu->addChild(construct<XFXWavetableDisplayItem>(&MenuEntry::text, wavetable_menu_names[i], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, i));
 		}
 		return menu;
@@ -705,7 +723,7 @@ struct ExodeMenu : MenuItem {
 
 	Menu *createChildMenu() override {
 		Menu *menu = new Menu();
-		for (int i = 8; i < 19; i++) {
+		for (int i = 11; i < 22; i++) {
 			menu->addChild(construct<XFXWavetableDisplayItem>(&MenuEntry::text, wavetable_menu_names[i], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, i));
 		}
 		return menu;
@@ -717,7 +735,7 @@ struct FMMenu : MenuItem {
 
 	Menu *createChildMenu() override {
 		Menu *menu = new Menu();
-		for (int i = 19; i < 21; i++) {
+		for (int i = 22; i < 24; i++) {
 			menu->addChild(construct<XFXWavetableDisplayItem>(&MenuEntry::text, wavetable_menu_names[i], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, i));
 		}
 		return menu;
@@ -729,7 +747,7 @@ struct ModernMenu : MenuItem {
 
 	Menu *createChildMenu() override {
 		Menu *menu = new Menu();
-		for (int i = 21; i < 29; i++) {
+		for (int i = 24; i < 32; i++) {
 			menu->addChild(construct<XFXWavetableDisplayItem>(&MenuEntry::text, wavetable_menu_names[i], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, i));
 		}
 		return menu;
@@ -741,7 +759,7 @@ struct PDMenu : MenuItem {
 
 	Menu *createChildMenu() override {
 		Menu *menu = new Menu();
-		for (int i = 29; i < 37; i++) {
+		for (int i = 32; i < 40; i++) {
 			menu->addChild(construct<XFXWavetableDisplayItem>(&MenuEntry::text, wavetable_menu_names[i], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, i));
 		}
 		return menu;
@@ -753,7 +771,7 @@ struct SyncMenu : MenuItem {
 
 	Menu *createChildMenu() override {
 		Menu *menu = new Menu();
-		for (int i = 37; i < 40; i++) {
+		for (int i = 40; i < 43; i++) {
 			menu->addChild(construct<XFXWavetableDisplayItem>(&MenuEntry::text, wavetable_menu_names[i], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, i));
 		}
 		return menu;
@@ -765,7 +783,7 @@ struct SineMenu : MenuItem {
 
 	Menu *createChildMenu() override {
 		Menu *menu = new Menu();
-		for (int i = 40; i < 48; i++) {
+		for (int i = 43; i < 51; i++) {
 			menu->addChild(construct<XFXWavetableDisplayItem>(&MenuEntry::text, wavetable_menu_names[i], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, i));
 		}
 		return menu;
@@ -777,7 +795,7 @@ struct VSWavesMenu : MenuItem {
 
 	Menu *createChildMenu() override {
 		Menu *menu = new Menu();
-		for (int i = 50; i < 53; i++) {
+		for (int i = 53; i < 56; i++) {
 			menu->addChild(construct<XFXWavetableDisplayItem>(&MenuEntry::text, wavetable_menu_names[i], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, i));
 		}
 		return menu;
@@ -789,7 +807,7 @@ struct XTableMenu : MenuItem {
 
 	Menu *createChildMenu() override {
 		Menu *menu = new Menu();
-		for (int i = 53; i < 67; i++) {
+		for (int i = 56; i < 70; i++) {
 			menu->addChild(construct<XFXWavetableDisplayItem>(&MenuEntry::text, wavetable_menu_names[i], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, i));
 		}
 		return menu;
@@ -953,7 +971,7 @@ struct XFXWavetableDisplay : OpaqueWidget {
 		Menu *menu = gScene->createMenu();
 
 		menu->addChild(construct<XFXWavetableDisplayItem>(&MenuItem::text, wavetable_menu_names[0], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, 0));
-		menu->addChild(construct<XFXWavetableDisplayItem>(&MenuItem::text, wavetable_menu_names[1], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, 1));
+		menu->addChild(construct<PWMMenu>(&MenuItem::text, "PWM", &PWMMenu::module, module));
 		menu->addChild(construct<DigitalMenu>(&MenuItem::text, "Digital", &DigitalMenu::module, module));
 		menu->addChild(construct<ExodeMenu>(&MenuItem::text, "Exode", &ExodeMenu::module, module));
 		menu->addChild(construct<FMMenu>(&MenuItem::text, "FM", &FMMenu::module, module));
@@ -961,8 +979,8 @@ struct XFXWavetableDisplay : OpaqueWidget {
 		menu->addChild(construct<PDMenu>(&MenuItem::text, "PD", &PDMenu::module, module));
 		menu->addChild(construct<SyncMenu>(&MenuItem::text, "Sync", &SyncMenu::module, module));
 		menu->addChild(construct<SineMenu>(&MenuItem::text, "Sine", &SineMenu::module, module));
-		menu->addChild(construct<XFXWavetableDisplayItem>(&MenuItem::text, wavetable_menu_names[48], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, 48));
-		menu->addChild(construct<XFXWavetableDisplayItem>(&MenuItem::text, wavetable_menu_names[49], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, 49));
+		menu->addChild(construct<XFXWavetableDisplayItem>(&MenuItem::text, wavetable_menu_names[51], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, 51));
+		menu->addChild(construct<XFXWavetableDisplayItem>(&MenuItem::text, wavetable_menu_names[52], &XFXWavetableDisplayItem::module, module, &XFXWavetableDisplayItem::wavetable, 52));
 		menu->addChild(construct<VSWavesMenu>(&MenuItem::text, "VS Waves", &VSWavesMenu::module, module));
 		menu->addChild(construct<XTableMenu>(&MenuItem::text, "XTable", &XTableMenu::module, module));
 	
