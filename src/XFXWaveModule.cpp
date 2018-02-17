@@ -921,7 +921,7 @@ struct XFXWavetableDisplay : OpaqueWidget {
 	void drawWaveform(NVGcontext *vg, float *valuesY) {
 		nvgSave(vg);
 		nvgStrokeColor(vg, nvgRGB(0x00, 1.2*0xaa, 1.2*0xb7));
-		Rect b = Rect(Vec(2, 20), box.size.minus(Vec(4, 22)));
+		Rect b = Rect(Vec(2, 21), box.size.minus(Vec(5, 23)));
 		nvgScissor(vg, b.pos.x, b.pos.y-2, b.size.x, b.size.y+4);
 		nvgBeginPath(vg);
 		// Draw maximum display left to right
@@ -1093,7 +1093,36 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 		*/
 
 		drawOctaves(vg);
+		drawZeroLine(vg);
 		drawBars(vg);
+	}
+
+	void drawZeroLine(NVGcontext *vg) {
+		nvgSave(vg);
+		nvgStrokeColor(vg, nvgRGB(0x00, 0xaa, 0xb7));
+		Rect b = Rect(Vec(2, 19), box.size.minus(Vec(4, 22)));
+		nvgScissor(vg, b.pos.x, b.pos.y-2, b.size.x, b.size.y+4);
+		nvgBeginPath(vg);
+		// Draw maximum display left to right
+		for (int i = 0; i < WAVETABLE_FRAME_SIZE; i++) {
+			float x, y;
+			x = (float)i / (WAVETABLE_FRAME_SIZE - 1);
+			y = 0.0;
+			Vec p;
+			p.x = x*(box.size.x-30)+15;
+			p.y = box.size.y/1.75;
+			if (i == 0)
+				nvgMoveTo(vg, p.x, p.y);
+			else
+				nvgLineTo(vg, p.x, p.y);
+		}
+		nvgLineCap(vg, NVG_ROUND);
+		nvgMiterLimit(vg, 2.0);
+		nvgStrokeWidth(vg, 0.5);
+		nvgGlobalCompositeOperation(vg, NVG_LIGHTER);
+		nvgStroke(vg);
+		nvgResetScissor(vg);
+		nvgRestore(vg);
 	}
 
 	void drawOctaves(NVGcontext *vg) {
@@ -1240,7 +1269,7 @@ XFXWaveModuleWidget::XFXWaveModuleWidget() {
 	{
 		XFXWavetableDisplay *display = new XFXWavetableDisplay();
 		display->box.pos = Vec(20, 56);
-		display->box.size = Vec(185, 80);
+		display->box.size = Vec(185, 76);
 		display->module = module;
 		addChild(display);
 	}
@@ -1274,8 +1303,8 @@ XFXWaveModuleWidget::XFXWaveModuleWidget() {
 
 	{
 		XFXHarmonicsDisplay *display = new XFXHarmonicsDisplay();
-		display->box.pos = Vec(10, 252.5);
-		display->box.size = Vec(205, 100);
+		display->box.pos = Vec(10, 246.3);
+		display->box.size = Vec(205, 106);
 		display->module = module;
 		addChild(display);
 	}
@@ -1285,14 +1314,14 @@ XFXWaveModuleWidget::XFXWaveModuleWidget() {
 	addChild(createScrew<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-	addParam(createParam<XFXWaveLargeKnob>(Vec(56 - 39.74/2, 180.5 - 39.74/2), module, XFXWaveModule::POSITION_PARAM, 0.0, 1.0, 0.0));
-	addInput(createInput<XFXWavePort>(Vec(56 - 11.635, 221.5 - 10.08), module, XFXWaveModule::POSITION_INPUT));
+	addParam(createParam<XFXWaveLargeKnob>(Vec(56 - 39.74/2, 174.5 - 39.74/2), module, XFXWaveModule::POSITION_PARAM, 0.0, 1.0, 0.0));
+	addInput(createInput<XFXWavePort>(Vec(56 - 11.635, 215.5 - 10.08), module, XFXWaveModule::POSITION_INPUT));
 
-	addParam(createParam<XFXWaveSmallKnob>(Vec(120 - 39.74/2, 173.5 - 25.78/2), module, XFXWaveModule::NOISE_PARAM, 0.0, 1.0, 0.0));
-	addParam(createParam<XFXWaveSmallKnob>(Vec(120 - 39.74/2, 225.5 - 25.78/2), module, XFXWaveModule::DETUNE_PARAM, 0.0, 1.0, 0.5));
+	addParam(createParam<XFXWaveSmallKnob>(Vec(120 - 39.74/2, 167.5 - 25.78/2), module, XFXWaveModule::NOISE_PARAM, 0.0, 1.0, 0.0));
+	addParam(createParam<XFXWaveSmallKnob>(Vec(120 - 39.74/2, 219.5 - 25.78/2), module, XFXWaveModule::DETUNE_PARAM, 0.0, 1.0, 0.5));
 
-	addParam(createParam<XFXWaveSmallSnapKnob>(Vec(169 - 25.78/2, 173.5 - 25.78/2), module, XFXWaveModule::DENSITY_PARAM, 1.0, 8.0, 1.0));
-	addParam(createParam<XFXWaveSmallKnob>(Vec(169 - 25.78/2, 225.5 - 25.78/2), module, XFXWaveModule::SPREAD_PARAM, 0.0, 1.0, 0.5));
+	addParam(createParam<XFXWaveSmallSnapKnob>(Vec(169 - 25.78/2, 167.5 - 25.78/2), module, XFXWaveModule::DENSITY_PARAM, 1.0, 8.0, 1.0));
+	addParam(createParam<XFXWaveSmallKnob>(Vec(169 - 25.78/2, 219.5 - 25.78/2), module, XFXWaveModule::SPREAD_PARAM, 0.0, 1.0, 0.5));
 
 	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 89 + 0.0*(283 - 89) - 39.74/2), module, XFXWaveModule::OCTAVE_PARAM, -3.0, 3.0, 0.0));
 	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 89 + 0.33*(283 - 89) - 39.74/2), module, XFXWaveModule::SEMI_PARAM, -11.0, 11.0, 0.0));

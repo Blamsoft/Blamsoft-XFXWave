@@ -14,7 +14,7 @@ void init(rack::Plugin *p) {
 	p->version = TOSTRING(VERSION);
 #endif
 	p->website = "http://blamsoft.com/vcv-rack/xfx-wave/";
-	p->manual = "http://blamsoft.com/wp-content/uploads/2018/01/XFXWaveUserManual.pdf";
+	p->manual = "http://blamsoft.com/wp-content/uploads/2018/02/XFXWaveUserManual.pdf";
 
 	// For each module, specify the ModuleWidget subclass, manufacturer slug (for saving in patches), manufacturer human-readable name, module slug, and module name
 	p->addModel(createModel<XFXWaveModuleWidget>("Blamsoft", "Blamsoft-XFXWave", "XFX Wave", OSCILLATOR_TAG));
