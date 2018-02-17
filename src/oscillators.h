@@ -1,4 +1,4 @@
-#define OSC_UPDATE_DIVIDER 8
+#define OSC_UPDATE_DIVIDER 16
 
 #define my_fmax(a, b) (((a) > (b)) ? (a) : (b))
 #define midi_to_freq_sr(midi_num) (properties->master_tune_value*fastpow2((midi_num-69.0f)/12.0f)/INTERNAL_SAMPLE_RATE)
