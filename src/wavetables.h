@@ -486,9 +486,9 @@ public:
             float4x32 frac = index - __builtin_convertvector(index_int, float4x32);
             float4x32 sample_0 = zeros;
             sample_0[OSC1] = processed_waveform_pointers[voice][OSC1][index_int[OSC1]];
-            sample_0[OSC2] = processed_waveform_pointers[voice][OSC2][index_int[OSC2]];
-            sample_0[OSC3] = processed_waveform_pointers[voice][OSC3][index_int[OSC3]];
-            sample_0[OSC4] = processed_waveform_pointers[voice][OSC4][index_int[OSC4]];
+            //sample_0[OSC2] = processed_waveform_pointers[voice][OSC2][index_int[OSC2]];
+            //sample_0[OSC3] = processed_waveform_pointers[voice][OSC3][index_int[OSC3]];
+            //sample_0[OSC4] = processed_waveform_pointers[voice][OSC4][index_int[OSC4]];
             float4x32 sample_1 = zeros;
             sample_1[OSC1] = processed_waveform_pointers[voice][OSC1][index_int_plus_one[OSC1]];
             //sample_1[OSC2] = processed_waveform_pointers[voice][OSC2][index_int_plus_one[OSC2]];
