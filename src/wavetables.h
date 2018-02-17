@@ -1343,6 +1343,36 @@ public:
 		else if (properties->table_size == 2) {
 			kiss_fftri(ifft_cfg_2, waveform_complex, waveform);
 		}
+        // normalize
+        TJBox_Float32 my_min = +1.0;
+        TJBox_Float32 my_max = -1.0;
+        for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
+            if (waveform[j] < my_min) {
+                my_min = waveform[j];
+            }
+            if (waveform[j] > my_max) {
+                my_max = waveform[j];
+            }
+        }
+        // x = x - (x_max + x_min)/2;
+        if (my_max - my_min > 1e-4) {
+            for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
+                waveform[j] = waveform[j] - (my_max + my_min)/2;
+            }
+        }
+        // x_max = max(x);
+        TJBox_Float32 my_abs_max = 0.0;
+        for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
+            if (my_fabs(waveform[j]) > my_abs_max) {
+                my_abs_max = my_fabs(waveform[j]);
+            }
+        }
+        // x = x/x_max;
+        if (my_abs_max > 0.0) {
+            for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
+                waveform[j] = waveform[j]/my_abs_max;
+            }
+        }
     }
 
     inline void mod_odd(TJBox_Float32 *waveform, TJBox_Float32 amount) {
@@ -1383,6 +1413,36 @@ public:
 		else if (properties->table_size == 2) {
 			kiss_fftri(ifft_cfg_2, waveform_complex, waveform);
 		}
+        // normalize
+        TJBox_Float32 my_min = +1.0;
+        TJBox_Float32 my_max = -1.0;
+        for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
+            if (waveform[j] < my_min) {
+                my_min = waveform[j];
+            }
+            if (waveform[j] > my_max) {
+                my_max = waveform[j];
+            }
+        }
+        // x = x - (x_max + x_min)/2;
+        if (my_max - my_min > 1e-4) {
+            for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
+                waveform[j] = waveform[j] - (my_max + my_min)/2;
+            }
+        }
+        // x_max = max(x);
+        TJBox_Float32 my_abs_max = 0.0;
+        for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
+            if (my_fabs(waveform[j]) > my_abs_max) {
+                my_abs_max = my_fabs(waveform[j]);
+            }
+        }
+        // x = x/x_max;
+        if (my_abs_max > 0.0) {
+            for (int j = 0; j < MIN_TABLE_SIZE<<properties->table_size; j++) {
+                waveform[j] = waveform[j]/my_abs_max;
+            }
+        }
     }
     
     void load_gui_harmonics(int osc, float *magnitudes_from_gui, float *phases_from_gui) {
