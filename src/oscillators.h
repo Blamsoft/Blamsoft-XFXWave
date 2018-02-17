@@ -1,4 +1,4 @@
-#define OSC_UPDATE_DIVIDER 1
+#define OSC_UPDATE_DIVIDER 8
 
 #define my_fmax(a, b) (((a) > (b)) ? (a) : (b))
 #define midi_to_freq_sr(midi_num) (properties->master_tune_value*fastpow2((midi_num-69.0f)/12.0f)/INTERNAL_SAMPLE_RATE)
@@ -1508,7 +1508,7 @@ public:
         }
        
         float4x32 density_scale_vec = {1.0f, 1.0f, 1.0f, 1.0f};
-        float4x32 raw_noise[OSC1_UNISON_DENSITY_MAX];
+        //float4x32 raw_noise[OSC1_UNISON_DENSITY_MAX];
         
         // Noise
         if (osc1_noise_filtered_with_mod > 0.0 || osc2_noise_filtered_with_mod > 0.0 || osc3_noise_filtered_with_mod > 0.0 || osc4_noise_filtered_with_mod > 0.0) {
@@ -1541,7 +1541,7 @@ public:
                     }
                     //density_scale_vec[3] *= 0.97f;
                 }
-                raw_noise[uni] = noise_sample_vec;
+                //raw_noise[uni] = noise_sample_vec;
                 noise_vec[0] += spread_left_mult[uni]*noise_sample_vec;
                 noise_vec[1] += spread_right_mult[uni]*noise_sample_vec;
             }

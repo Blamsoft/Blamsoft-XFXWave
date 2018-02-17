@@ -479,7 +479,7 @@ void XFXWaveModule::step() {
 	output[0] = zeros;
 	output[1] = zeros;
 	float midi_nums[] = {(float)(60 + 12.0*inputs[PITCH_INPUT].value), 60, 60, 60};
-	oscillators->tick(output, midi_nums, 2*params[FM_PARAM].value*inputs[FM_INPUT].value, inputs[FM_INPUT].active, 0);
+	oscillators->tick(output, midi_nums, 2*params[FM_PARAM].value*inputs[FM_INPUT].value, inputs[FM_INPUT].active, my_counter);
 
 	outputs[OUT1_OUTPUT].value = 13*output[0][OSC1];
 	outputs[OUT2_OUTPUT].value = 13*output[1][OSC1];
@@ -1105,9 +1105,8 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 		nvgBeginPath(vg);
 		// Draw maximum display left to right
 		for (int i = 0; i < WAVETABLE_FRAME_SIZE; i++) {
-			float x, y;
+			float x;
 			x = (float)i / (WAVETABLE_FRAME_SIZE - 1);
-			y = 0.0;
 			Vec p;
 			p.x = x*(box.size.x-30)+15;
 			p.y = box.size.y/1.75;
