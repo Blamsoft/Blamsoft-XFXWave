@@ -1240,10 +1240,10 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 	void onMouseMove(EventMouseMove &e) override {
 		if (mouseDown) {
 			Vec newMousePos = e.pos;
-			for (int i = 0; i < 500; i++) {
+			for (int i = 0; i < box.size.x; i++) {
 				Vec linearMousePos;
-				linearMousePos.x = newMousePos.x + (i/500.0f)*(newMousePos.x - mousePos.x);
-				linearMousePos.y = newMousePos.y + (i/500.0f)*(newMousePos.y - mousePos.y);
+				linearMousePos.x = newMousePos.x + ((float)i/box.size.x)*(newMousePos.x - mousePos.x);
+				linearMousePos.y = newMousePos.y + ((float)i/box.size.x)*(newMousePos.y - mousePos.y);
 				update(linearMousePos);
 			}
 			mousePos = e.pos;
