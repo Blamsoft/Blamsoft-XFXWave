@@ -480,7 +480,7 @@ void XFXWaveModule::step() {
 		my_counter = 0;
     }
 	my_counter++;
-	
+
 	outputs[OUT1_OUTPUT].value = 13*output[0][OSC1];
 	outputs[OUT2_OUTPUT].value = 13*output[1][OSC1];
 }
@@ -1073,6 +1073,7 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 	XFXWaveModule *module;
 	std::shared_ptr<Font> font;
 	int mouseDown;
+	Vec mousePos;
 
 	XFXHarmonicsDisplay() {
 		font = Font::load(assetPlugin(plugin, "res/Segment14.ttf"));
@@ -1225,6 +1226,7 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 			mouseDown = MOUSE_PHASES_DOWN;
 		}
 		update(e.pos);
+		mousePos = e.pos;
 		e.target = this;
 		e.consumed = true;
 	}
@@ -1237,7 +1239,14 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 
 	void onMouseMove(EventMouseMove &e) override {
 		if (mouseDown) {
-			update(e.pos);
+			Vec newMousePos = e.pos;
+			for (int i = 0; i < 500; i++) {
+				Vec linearMousePos;
+				linearMousePos.x = newMousePos.x + (i/500.0f)*(newMousePos.x - mousePos.x);
+				linearMousePos.y = newMousePos.y + (i/500.0f)*(newMousePos.y - mousePos.y);
+				update(linearMousePos);
+			}
+			mousePos = e.pos;
 		}
 		e.target = this;
 		e.consumed = true;
