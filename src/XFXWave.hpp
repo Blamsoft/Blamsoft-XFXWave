@@ -10,4 +10,5 @@ extern Plugin *plugin;
 
 struct XFXWaveModuleWidget : ModuleWidget {
 	XFXWaveModuleWidget();
+	Menu *createContextMenu() override;
 };

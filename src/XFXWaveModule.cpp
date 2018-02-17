@@ -1355,3 +1355,31 @@ XFXWaveModuleWidget::XFXWaveModuleWidget() {
 	addOutput(createOutput<XFXWavePort>(Vec(329.0 - 11.635, 328 - 10.08), module, XFXWaveModule::OUT1_OUTPUT));
 	addOutput(createOutput<XFXWavePort>(Vec(356.7 - 11.635, 328 - 10.08), module, XFXWaveModule::OUT2_OUTPUT));
 }
+
+struct XFXResetHarmonicsDisplayItem : MenuItem {
+	XFXWaveModule *module;
+
+	void onAction(EventAction &e) override {
+		for (int i = 0; i < NUM_GUI_HARMONICS; i++) {
+			if (i == 0) {
+				module->settings.magnitudes[i] = 1.0;
+			}
+			else {
+				module->settings.magnitudes[i] = 0.0;
+			}
+			module->settings.phases[i] = 0.0;
+		}
+	}
+
+	void step() override {
+		MenuItem::step();
+	}
+};
+
+Menu *XFXWaveModuleWidget::createContextMenu() {
+	Menu *menu = ModuleWidget::createContextMenu();
+
+	menu->addChild(construct<XFXResetHarmonicsDisplayItem>(&MenuEntry::text, "Reset Harmonics", &XFXResetHarmonicsDisplayItem::module, dynamic_cast<XFXWaveModule*>(module)));
+
+	return menu;
+}
