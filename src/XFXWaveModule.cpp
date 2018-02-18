@@ -918,22 +918,15 @@ struct XFXWavetableDisplay : OpaqueWidget {
 	void drawZeroLine(NVGcontext *vg) {
 		nvgSave(vg);
 		nvgStrokeColor(vg, nvgRGB(0x22, 0x22, 0x22));
-		Rect b = Rect(Vec(2, 19), box.size.minus(Vec(4, 22)));
+		Rect b = Rect(Vec(2, 19), box.size.minus(Vec(4, 19)));
 		nvgScissor(vg, b.pos.x, b.pos.y-2, b.size.x, b.size.y+4);
 		nvgBeginPath(vg);
-		// Draw maximum display left to right
-		for (int i = 0; i < WAVETABLE_FRAME_SIZE; i++) {
-			float x, y;
-			x = (float)i / (WAVETABLE_FRAME_SIZE - 1);
-			y = 0.0;
-			Vec p;
-			p.x = b.pos.x + b.size.x * x;
-			p.y = b.pos.y + b.size.y/2.0 - y*b.size.y/2.0;
-			if (i == 0)
-				nvgMoveTo(vg, p.x, p.y);
-			else
-				nvgLineTo(vg, p.x, p.y);
-		}
+		Vec p;
+		p.x = b.pos.x;
+		p.y = b.pos.y + b.size.y/2.0;
+		nvgMoveTo(vg, p.x, p.y);
+		p.x = b.pos.x + b.size.x;
+		nvgLineTo(vg, p.x, p.y);
 		nvgLineCap(vg, NVG_ROUND);
 		nvgMiterLimit(vg, 2.0);
 		nvgStrokeWidth(vg, 1.0);
@@ -946,22 +939,15 @@ struct XFXWavetableDisplay : OpaqueWidget {
 	void drawTopLine(NVGcontext *vg) {
 		nvgSave(vg);
 		nvgStrokeColor(vg, nvgRGB(0x00, 0.5*0xaa, 0.5*0xb7));
-		Rect b = Rect(Vec(2, 18), box.size.minus(Vec(4, 22)));
+		Rect b = Rect(Vec(2, 18), box.size.minus(Vec(4, 21)));
 		nvgScissor(vg, b.pos.x, b.pos.y-2, b.size.x, b.size.y+4);
 		nvgBeginPath(vg);
-		// Draw maximum display left to right
-		for (int i = 0; i < WAVETABLE_FRAME_SIZE; i++) {
-			float x, y;
-			x = (float)i / (WAVETABLE_FRAME_SIZE - 1);
-			y = 1.0;
-			Vec p;
-			p.x = b.pos.x + b.size.x * x;
-			p.y = b.pos.y + b.size.y/2.0 - y*b.size.y/2.0;
-			if (i == 0)
-				nvgMoveTo(vg, p.x, p.y);
-			else
-				nvgLineTo(vg, p.x, p.y);
-		}
+		Vec p;
+		p.x = b.pos.x;
+		p.y = b.pos.y;
+		nvgMoveTo(vg, p.x, p.y);
+		p.x = b.pos.x + b.size.x;
+		nvgLineTo(vg, p.x, p.y);
 		nvgLineCap(vg, NVG_ROUND);
 		nvgMiterLimit(vg, 2.0);
 		nvgStrokeWidth(vg, 1.0);
@@ -974,22 +960,15 @@ struct XFXWavetableDisplay : OpaqueWidget {
 	void drawVerticalLine(NVGcontext *vg) {
 		nvgSave(vg);
 		nvgStrokeColor(vg, nvgRGB(0x22, 0x22, 0x22));
-		Rect b = Rect(Vec(2, 19), box.size.minus(Vec(4, 22)));
+		Rect b = Rect(Vec(2, 19), box.size.minus(Vec(4, 21)));
 		nvgScissor(vg, b.pos.x, b.pos.y-2, b.size.x, b.size.y+4);
 		nvgBeginPath(vg);
-		// Draw maximum display left to right
-		for (int i = 0; i < WAVETABLE_FRAME_SIZE; i++) {
-			float x, y;
-			x = 0.5;
-			y = (float)i / (WAVETABLE_FRAME_SIZE - 1);
-			Vec p;
-			p.x = b.pos.x + x*b.size.x;
-			p.y = b.pos.y + y*b.size.y;
-			if (i == 0)
-				nvgMoveTo(vg, p.x, p.y);
-			else
-				nvgLineTo(vg, p.x, p.y);
-		}
+		Vec p;
+		p.x = b.pos.x + 0.5*b.size.x;
+		p.y = b.pos.y;
+		nvgMoveTo(vg, p.x, p.y);
+		p.y = b.pos.y + b.size.y;
+		nvgLineTo(vg, p.x, p.y);
 		nvgLineCap(vg, NVG_ROUND);
 		nvgMiterLimit(vg, 2.0);
 		nvgStrokeWidth(vg, 1.0);
@@ -1185,18 +1164,12 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 		Rect b = Rect(Vec(2, 19), box.size.minus(Vec(4, 22)));
 		nvgScissor(vg, b.pos.x, b.pos.y-2, b.size.x, b.size.y+4);
 		nvgBeginPath(vg);
-		// Draw maximum display left to right
-		for (int i = 0; i < WAVETABLE_FRAME_SIZE; i++) {
-			float x;
-			x = (float)i / (WAVETABLE_FRAME_SIZE - 1);
-			Vec p;
-			p.x = x*(box.size.x-30)+15;
-			p.y = box.size.y/1.75;
-			if (i == 0)
-				nvgMoveTo(vg, p.x, p.y);
-			else
-				nvgLineTo(vg, p.x, p.y);
-		}
+		Vec p;
+		p.x = 15;
+		p.y = box.size.y/1.75;
+		nvgMoveTo(vg, p.x, p.y);
+		p.x = (box.size.x-30)+15;
+		nvgLineTo(vg, p.x, p.y);
 		nvgLineCap(vg, NVG_ROUND);
 		nvgMiterLimit(vg, 2.0);
 		nvgStrokeWidth(vg, 0.5);
