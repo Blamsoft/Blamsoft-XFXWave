@@ -497,6 +497,7 @@ void XFXWaveModule::step() {
 		// Start cross fade
 		cross_fade = true;
 		cross_fade_counter = 0.0;
+		my_counter = UPDATE_DIVIDER;
 	}
 
 	float4x32 output[2];
