@@ -138,11 +138,9 @@ private:
     float4x32 osc_mod3_amount_with_cv_with_mod_filtered;
     //int karplus_strong_counters[OSC1_UNISON_DENSITY_MAX][NUM_OSCILLATORS];
     //circular_buffer_mono_t *karplus_strong_buffers[OSC1_UNISON_DENSITY_MAX][NUM_OSCILLATORS];
-    // functions
-	// GUI Interface
-	class data_t const *const properties;
 public:
 	// data
+	class data_t const *properties;
     my_rand_t *my_rand;
 	bool force_update;
     bool new_note;
@@ -1383,6 +1381,11 @@ public:
         TJBox_Float32 osc2_noise_filtered_with_mod = clip(properties->osc2_noise_filtered /*+ routing->destination_osc2_noise_amt_value(voice)*/);
         TJBox_Float32 osc3_noise_filtered_with_mod = clip(properties->osc3_noise_filtered /*+ routing->destination_osc3_noise_amt_value(voice)*/);
         TJBox_Float32 osc4_noise_filtered_with_mod = clip(properties->osc4_noise_filtered /*+ routing->destination_osc4_noise_amt_value(voice)*/);
+
+        osc1_noise_filtered_with_mod = osc1_noise_filtered_with_mod*osc1_noise_filtered_with_mod;
+        osc2_noise_filtered_with_mod = osc2_noise_filtered_with_mod*osc2_noise_filtered_with_mod;
+        osc3_noise_filtered_with_mod = osc3_noise_filtered_with_mod*osc3_noise_filtered_with_mod;
+        osc4_noise_filtered_with_mod = osc4_noise_filtered_with_mod*osc4_noise_filtered_with_mod;
         
         float4x32 raw_output[OSC1_UNISON_DENSITY_MAX];
         float4x32 raw_output_prev[OSC1_UNISON_DENSITY_MAX];

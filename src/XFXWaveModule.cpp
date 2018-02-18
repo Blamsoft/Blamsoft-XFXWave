@@ -153,9 +153,15 @@ struct XFXWaveModule : Module {
 	kiss_fftr_cfg fft_cfg;
 	kiss_fftr_cfg ifft_cfg;
 	data_t *properties;
+	data_t *properties_prev;
 	wavetables_t *wavetables;
 	oscillators_t *oscillators;
+	oscillators_t *oscillators_prev;
 	int my_counter;
+	int osc1_unison_density_value_prev;
+	float cross_fade_counter;
+	float cross_fade_increment;
+	bool cross_fade;
 	
 	XFXWaveModule() : Module(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS) {
 		settings.wavetable = 0;
@@ -167,8 +173,10 @@ struct XFXWaveModule : Module {
 		ifft_cfg = kiss_fftr_alloc(WAVETABLE_FRAME_SIZE, true, 0, 0);
 
 		properties = new data_t();
+		properties_prev = new data_t();
 		wavetables = new wavetables_t(properties);
 		oscillators = new oscillators_t(properties, wavetables, 0);
+		oscillators_prev = new oscillators_t(properties_prev, wavetables, 0);
 
 		my_counter = UPDATE_DIVIDER;
 
@@ -203,6 +211,11 @@ struct XFXWaveModule : Module {
 		for (int i = 0; i < NUM_OUTPUTS; i++) {
 			outputs[i].value = 0.0;
 		}
+
+		osc1_unison_density_value_prev = 1;
+		cross_fade_counter = 0;
+		cross_fade_increment = 250;
+		cross_fade = false;
 	}
 
 	~XFXWaveModule() {
@@ -210,8 +223,10 @@ struct XFXWaveModule : Module {
 		free(ifft_cfg);
 
 		delete oscillators;
+		delete oscillators_prev;
 		delete wavetables;
 		delete properties;
+		delete properties_prev;
 	}
 
 	json_t *toJson() override {
@@ -464,11 +479,44 @@ void XFXWaveModule::step() {
 
 	((data_t *const)properties)->tick(1);
 
+	if (properties->osc1_unison_density_value != osc1_unison_density_value_prev) {
+		oscillators_t *swap = oscillators_prev;
+		oscillators_prev = oscillators;
+		oscillators = swap;
+		oscillators->properties = properties;
+		oscillators_prev->properties = properties_prev;
+		properties_prev->copy(properties);
+		properties_prev->osc1_unison_density_value = osc1_unison_density_value_prev;
+		osc1_unison_density_value_prev = properties->osc1_unison_density_value;
+		// Start cross fade
+		cross_fade = true;
+		cross_fade_counter = 0.0;
+	}
+
 	float4x32 output[2];
 	output[0] = zeros;
 	output[1] = zeros;
 	float midi_nums[] = {(float)(60 + 12.0*inputs[PITCH_INPUT].value), 60, 60, 60};
 	oscillators->tick(output, midi_nums, 2*params[FM_PARAM].value*inputs[FM_INPUT].value, inputs[FM_INPUT].active, my_counter);
+
+	if (cross_fade) {
+		float4x32 output_prev[2];
+		output_prev[0] = zeros;
+		output_prev[1] = zeros;
+		oscillators_prev->tick(output_prev, midi_nums, 2*params[FM_PARAM].value*inputs[FM_INPUT].value, inputs[FM_INPUT].active, 0);
+
+		float cross_fader = (float)cross_fade_counter/properties->system_sample_rate;
+		float4x32 cross_fader_vec = {cross_fader, cross_fader, cross_fader, cross_fader};
+		output[0] = cross_fader_vec*output[0] + (ones-cross_fader_vec)*output_prev[0];
+		output[1] = cross_fader_vec*output[1] + (ones-cross_fader_vec)*output_prev[1];
+
+		if (cross_fade_counter < properties->system_sample_rate) {
+        	cross_fade_counter += cross_fade_increment;
+        }
+		if (cross_fade_counter >= properties->system_sample_rate) {
+            cross_fade = false;
+        }
+	}
 
 	if (my_counter == UPDATE_DIVIDER) {
 		int osc1_mod1_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod1_amount_with_cv + 0.5f);
