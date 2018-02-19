@@ -510,7 +510,7 @@ void XFXWaveModule::step() {
 		float4x32 output_prev[2];
 		output_prev[0] = zeros;
 		output_prev[1] = zeros;
-		oscillators_prev->tick(output_prev, midi_nums, 2*params[FM_PARAM].value*inputs[FM_INPUT].value, inputs[FM_INPUT].active, 0);
+		oscillators_prev->tick(output_prev, midi_nums, 2*params[FM_PARAM].value*inputs[FM_INPUT].value, inputs[FM_INPUT].active, my_counter);
 
 		float cross_fader = (float)cross_fade_counter/properties->system_sample_rate;
 		float4x32 cross_fader_vec = {cross_fader, cross_fader, cross_fader, cross_fader};
