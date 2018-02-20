@@ -75,6 +75,7 @@ oscillators_t::oscillators_t(data_t const *const properties_init, wavetables_t *
     osc3_unison_tuning_prev = -1;
     osc4_unison_tuning_prev = -1;
     master_tune_value_prev = -1.0f;
+    system_sample_rate_prev = -1;
         
     noise = new noise_t();
     fm_in_samples = new circular_buffer_t();

@@ -55,6 +55,7 @@ class oscillators_t {
 private:
     // data
     int cross_fade_counter;
+    int system_sample_rate_prev;
     TJBox_Float32 osc1_midi_num_with_mod_prev;
     TJBox_Float32 osc2_midi_num_with_mod_prev;
     TJBox_Float32 osc3_midi_num_with_mod_prev;
@@ -369,7 +370,7 @@ public:
             }
             
             // Frequencies
-            if (force_update || properties->master_tune_value != master_tune_value_prev || osc1_midi_num_with_mod != osc1_midi_num_with_mod_prev || osc1_unison_detune != osc1_unison_detune_prev || properties->osc1_octave_value != osc1_octave_value_prev || properties->osc1_semi_value != osc1_semi_value_prev || osc1_fine_value != osc1_fine_value_prev || properties->osc1_unison_tuning != osc1_unison_tuning_prev) {
+            if (force_update || properties->system_sample_rate != system_sample_rate_prev || properties->master_tune_value != master_tune_value_prev || osc1_midi_num_with_mod != osc1_midi_num_with_mod_prev || osc1_unison_detune != osc1_unison_detune_prev || properties->osc1_octave_value != osc1_octave_value_prev || properties->osc1_semi_value != osc1_semi_value_prev || osc1_fine_value != osc1_fine_value_prev || properties->osc1_unison_tuning != osc1_unison_tuning_prev) {
                 for (int uni = 0; uni < OSC1_UNISON_DENSITY_MAX; uni++) {
                     TJBox_Float32 midi_num_offset = 0.0;
                     int fixed_midi_num_offset = 0;
@@ -435,7 +436,7 @@ public:
                 osc1_midi_num_with_mod_prev = osc1_midi_num_with_mod;
             }
             
-            if (force_update || properties->master_tune_value != master_tune_value_prev || osc2_midi_num_with_mod != osc2_midi_num_with_mod_prev || osc2_unison_detune != osc2_unison_detune_prev || properties->osc2_octave_value != osc2_octave_value_prev || properties->osc2_semi_value != osc2_semi_value_prev || osc2_fine_value != osc2_fine_value_prev || properties->osc2_unison_tuning != osc2_unison_tuning_prev) {
+            if (force_update || properties->system_sample_rate != system_sample_rate_prev || properties->master_tune_value != master_tune_value_prev || osc2_midi_num_with_mod != osc2_midi_num_with_mod_prev || osc2_unison_detune != osc2_unison_detune_prev || properties->osc2_octave_value != osc2_octave_value_prev || properties->osc2_semi_value != osc2_semi_value_prev || osc2_fine_value != osc2_fine_value_prev || properties->osc2_unison_tuning != osc2_unison_tuning_prev) {
                 for (int uni = 0; uni < OSC2_UNISON_DENSITY_MAX; uni++) {
                     TJBox_Float32 midi_num_offset = 0.0;
                     int fixed_midi_num_offset = 0;
@@ -501,7 +502,7 @@ public:
                 osc2_midi_num_with_mod_prev = osc2_midi_num_with_mod;
             }
             
-            if (force_update || properties->master_tune_value != master_tune_value_prev || osc3_midi_num_with_mod != osc3_midi_num_with_mod_prev || osc3_unison_detune != osc3_unison_detune_prev || properties->osc3_octave_value != osc3_octave_value_prev || properties->osc3_semi_value != osc3_semi_value_prev || osc3_fine_value != osc3_fine_value_prev || properties->osc3_unison_tuning != osc3_unison_tuning_prev) {
+            if (force_update || properties->system_sample_rate != system_sample_rate_prev || properties->master_tune_value != master_tune_value_prev || osc3_midi_num_with_mod != osc3_midi_num_with_mod_prev || osc3_unison_detune != osc3_unison_detune_prev || properties->osc3_octave_value != osc3_octave_value_prev || properties->osc3_semi_value != osc3_semi_value_prev || osc3_fine_value != osc3_fine_value_prev || properties->osc3_unison_tuning != osc3_unison_tuning_prev) {
                 for (int uni = 0; uni < OSC3_UNISON_DENSITY_MAX; uni++) {
                     TJBox_Float32 midi_num_offset = 0.0;
                     int fixed_midi_num_offset = 0;
@@ -567,7 +568,7 @@ public:
                 osc3_midi_num_with_mod_prev = osc3_midi_num_with_mod;
             }
             
-            if (force_update || properties->master_tune_value != master_tune_value_prev || osc4_midi_num_with_mod != osc4_midi_num_with_mod_prev || osc4_unison_detune != osc4_unison_detune_prev || properties->osc4_octave_value != osc4_octave_value_prev || properties->osc4_semi_value != osc4_semi_value_prev || osc4_fine_value != osc4_fine_value_prev || properties->osc4_unison_tuning != osc4_unison_tuning_prev) {
+            if (force_update || properties->system_sample_rate != system_sample_rate_prev || properties->master_tune_value != master_tune_value_prev || osc4_midi_num_with_mod != osc4_midi_num_with_mod_prev || osc4_unison_detune != osc4_unison_detune_prev || properties->osc4_octave_value != osc4_octave_value_prev || properties->osc4_semi_value != osc4_semi_value_prev || osc4_fine_value != osc4_fine_value_prev || properties->osc4_unison_tuning != osc4_unison_tuning_prev) {
                 for (int uni = 0; uni < OSC4_UNISON_DENSITY_MAX; uni++) {
                     TJBox_Float32 midi_num_offset = 0.0;
                     int fixed_midi_num_offset = 0;
@@ -631,6 +632,7 @@ public:
                 osc4_fine_value_prev = osc4_fine_value;
                 osc4_unison_tuning_prev = properties->osc4_unison_tuning;
             }
+            system_sample_rate_prev = properties->system_sample_rate;
             master_tune_value_prev = properties->master_tune_value;
             
             // OSC 1
