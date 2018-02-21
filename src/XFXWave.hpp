@@ -2,13 +2,8 @@
 
 using namespace rack;
 
+// Forward-declare the Plugin, defined in Template.cpp
 extern Plugin *plugin;
 
-////////////////////
-// module widgets
-////////////////////
-
-struct XFXWaveModuleWidget : ModuleWidget {
-	XFXWaveModuleWidget();
-	Menu *createContextMenu() override;
-};
+// Forward-declare each Model, defined in each module source file
+extern Model *modelXFXWaveModule;

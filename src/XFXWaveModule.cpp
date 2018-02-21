@@ -449,7 +449,7 @@ void XFXWaveModule::step() {
 
 	properties->osc1_wavetable_position_with_cv = params[POSITION_PARAM].value;
 	properties->osc1_wavetable_position_with_cv += 0.1*(-1.0f + 2.0f*params[POSITION_TRIM_PARAM].value)*inputs[POSITION_INPUT].value;
-	properties->osc1_wavetable_position_with_cv = clampf(properties->osc1_wavetable_position_with_cv, 0.0, 1.0);
+	properties->osc1_wavetable_position_with_cv = clamp(properties->osc1_wavetable_position_with_cv, 0.0f, 1.0f);
 
 	properties->osc1_unison_density_value = params[DENSITY_PARAM].value;
 	properties->osc1_unison_detune = params[DETUNE_PARAM].value;
@@ -469,15 +469,15 @@ void XFXWaveModule::step() {
 
 	properties->osc1_mod1_amount_with_cv = params[MOD1_AMOUNT_PARAM].value;
 	properties->osc1_mod1_amount_with_cv += 0.1*(-1.0f + 2.0f*params[MOD1_AMOUNT_TRIM_PARAM].value)*inputs[MOD1_AMOUNT_INPUT].value;
-	properties->osc1_mod1_amount_with_cv = clampf(properties->osc1_mod1_amount_with_cv, 0.0, 1.0);
+	properties->osc1_mod1_amount_with_cv = clamp(properties->osc1_mod1_amount_with_cv, 0.0f, 1.0f);
 
 	properties->osc1_mod2_amount_with_cv = params[MOD2_AMOUNT_PARAM].value;
 	properties->osc1_mod2_amount_with_cv += 0.1*(-1.0f + 2.0f*params[MOD2_AMOUNT_TRIM_PARAM].value)*inputs[MOD2_AMOUNT_INPUT].value;
-	properties->osc1_mod2_amount_with_cv = clampf(properties->osc1_mod2_amount_with_cv, 0.0, 1.0);
+	properties->osc1_mod2_amount_with_cv = clamp(properties->osc1_mod2_amount_with_cv, 0.0f, 1.0f);
 
 	properties->osc1_mod3_amount_with_cv = params[MOD3_AMOUNT_PARAM].value;
 	properties->osc1_mod3_amount_with_cv += 0.1*(-1.0f + 2.0f*params[MOD3_AMOUNT_TRIM_PARAM].value)*inputs[MOD3_AMOUNT_INPUT].value;
-	properties->osc1_mod3_amount_with_cv = clampf(properties->osc1_mod3_amount_with_cv, 0.0, 1.0);
+	properties->osc1_mod3_amount_with_cv = clamp(properties->osc1_mod3_amount_with_cv, 0.0f, 1.0f);
 
 	properties->osc1_mod1_post = params[MOD1_POST_PARAM].value;
 	properties->osc1_mod2_post = params[MOD2_POST_PARAM].value;
@@ -1314,107 +1314,6 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 
 };
 
-XFXWaveModuleWidget::XFXWaveModuleWidget() {
-	XFXWaveModule *module = new XFXWaveModule();
-	setModule(module);
-	box.size = Vec(26*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
-
-	module->plugin_path = plugin->path;
-	module->loadWavetable();
-
-	{
-		SVGPanel *panel = new SVGPanel();
-		panel->box.size = box.size;
-		panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXWavePanel.svg")));
-		addChild(panel);
-	}
-
-	{
-		XFXWavetableDisplay *display = new XFXWavetableDisplay();
-		display->box.pos = Vec(20, 56);
-		display->box.size = Vec(185, 76);
-		display->module = module;
-		addChild(display);
-	}
-
-	{
-		XFXModDisplay *display = new XFXModDisplay();
-		display->box.pos = Vec(267, 64.5);
-		display->box.size = Vec(72, 22);
-		display->module = module;
-		display->mod_num = 1;
-		addChild(display);
-	}
-
-	{
-		XFXModDisplay *display = new XFXModDisplay();
-		display->box.pos = Vec(267, 152);
-		display->box.size = Vec(72, 22);
-		display->module = module;
-		display->mod_num = 2;
-		addChild(display);
-	}
-
-	{
-		XFXModDisplay *display = new XFXModDisplay();
-		display->box.pos = Vec(267, 240);
-		display->box.size = Vec(72, 22);
-		display->module = module;
-		display->mod_num = 3;
-		addChild(display);
-	}
-
-	{
-		XFXHarmonicsDisplay *display = new XFXHarmonicsDisplay();
-		display->box.pos = Vec(10, 246.3);
-		display->box.size = Vec(205, 106);
-		display->module = module;
-		addChild(display);
-	}
-
-	addChild(createScrew<ScrewSilver>(Vec(RACK_GRID_WIDTH, 0)));
-	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
-	addChild(createScrew<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-	addChild(createScrew<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-
-	addParam(createParam<XFXWaveLargeKnob>(Vec(60 - 39.74/2, 174.5 - 39.74/2), module, XFXWaveModule::POSITION_PARAM, 0.0, 1.0, 0.0));
-	addInput(createInput<XFXWavePort>(Vec(60 - 11.635, 215.5 - 10.08), module, XFXWaveModule::POSITION_INPUT));
-	addParam(createParam<XFXWaveSmallestKnob>(Vec(32 - 20/2, 215.5 - 20/2), module, XFXWaveModule::POSITION_TRIM_PARAM, 0.0, 1.0, 0.5));
-
-	addParam(createParam<XFXWaveSmallKnob>(Vec(120 - 39.74/2, 167.5 - 25.78/2), module, XFXWaveModule::NOISE_PARAM, 0.0, 1.0, 0.0));
-	addParam(createParam<XFXWaveSmallKnob>(Vec(120 - 39.74/2, 219.5 - 25.78/2), module, XFXWaveModule::DETUNE_PARAM, 0.0, 1.0, 0.5));
-
-	addParam(createParam<XFXWaveSmallSnapKnob>(Vec(169 - 25.78/2, 167.5 - 25.78/2), module, XFXWaveModule::DENSITY_PARAM, 1.0, 8.0, 1.0));
-	addParam(createParam<XFXWaveSmallKnob>(Vec(169 - 25.78/2, 219.5 - 25.78/2), module, XFXWaveModule::SPREAD_PARAM, 0.0, 1.0, 0.5));
-
-	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 89 + 0.0*(283 - 89) - 39.74/2), module, XFXWaveModule::OCTAVE_PARAM, -3.0, 3.0, 0.0));
-	addParam(createParam<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 89 + 0.33*(283 - 89) - 39.74/2), module, XFXWaveModule::SEMI_PARAM, -11.0, 11.0, 0.0));
-	addParam(createParam<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 89 + 0.66*(283 - 89) - 39.74/2), module, XFXWaveModule::FINE_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 89 + 1.0*(283 - 89)  - 39.74/2), module, XFXWaveModule::LEVEL_PARAM, 0.0, 1.0, 0.7));
-
-	addParam(createParam<XFXWaveSmallKnob>(Vec(287 - 25.78/2, 108.5 - 25.78/2), module, XFXWaveModule::MOD1_AMOUNT_PARAM, 0.0, 1.0, 0.0));
-	addInput(createInput<XFXWavePort>(Vec(319 - 11.635, 108.5 - 10.08), module, XFXWaveModule::MOD1_AMOUNT_INPUT));
-	addParam(createParam<XFXWaveSmallestKnob>(Vec(348 - 20/2, 108.5 - 20/2), module, XFXWaveModule::MOD1_AMOUNT_TRIM_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXWaveSwitch>(Vec(357 - 12.13/2, 74.5 - 20.56/2), module, XFXWaveModule::MOD1_POST_PARAM, 0.0, 1.0, 0.0));
-
-	addParam(createParam<XFXWaveSmallKnob>(Vec(287 - 25.78/2, 196.5 - 25.78/2), module, XFXWaveModule::MOD2_AMOUNT_PARAM, 0.0, 1.0, 0.0));
-	addInput(createInput<XFXWavePort>(Vec(319 - 11.635, 196.5 - 10.08), module, XFXWaveModule::MOD2_AMOUNT_INPUT));
-	addParam(createParam<XFXWaveSmallestKnob>(Vec(348 - 20/2, 196.5 - 20/2), module, XFXWaveModule::MOD2_AMOUNT_TRIM_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXWaveSwitch>(Vec(357 - 12.13/2, 162.5 - 20.56/2), module, XFXWaveModule::MOD2_POST_PARAM, 0.0, 1.0, 0.0));
-
-	addParam(createParam<XFXWaveSmallKnob>(Vec(287 - 25.78/2, 284.5 - 25.78/2), module, XFXWaveModule::MOD3_AMOUNT_PARAM, 0.0, 1.0, 0.0));
-	addInput(createInput<XFXWavePort>(Vec(319 - 11.635, 284.5 - 10.08), module, XFXWaveModule::MOD3_AMOUNT_INPUT));
-	addParam(createParam<XFXWaveSmallestKnob>(Vec(348 - 20/2, 284.5 - 20/2), module, XFXWaveModule::MOD3_AMOUNT_TRIM_PARAM, 0.0, 1.0, 0.5));
-	addParam(createParam<XFXWaveSwitch>(Vec(357 - 12.13/2, 250.5 - 20.56/2), module, XFXWaveModule::MOD3_POST_PARAM, 0.0, 1.0, 0.0));
-
-	addInput(createInput<XFXWavePort>(Vec(264.3 - 11.635, 328 - 10.08), module, XFXWaveModule::FM_INPUT));
-	addParam(createParam<XFXWaveSmallKnob>(Vec(232.3 - 25.78/2, 328 - 25.78/2), module, XFXWaveModule::FM_PARAM, 0.0, 1.0, 0.0));
-	addInput(createInput<XFXWavePort>(Vec(292.0 - 11.635, 328 - 10.08), module, XFXWaveModule::PITCH_INPUT));
-
-	addOutput(createOutput<XFXWavePort>(Vec(329.0 - 11.635, 328 - 10.08), module, XFXWaveModule::OUT1_OUTPUT));
-	addOutput(createOutput<XFXWavePort>(Vec(356.7 - 11.635, 328 - 10.08), module, XFXWaveModule::OUT2_OUTPUT));
-}
-
 struct XFXResetHarmonicsDisplayItem : MenuItem {
 	XFXWaveModule *module;
 
@@ -1435,10 +1334,113 @@ struct XFXResetHarmonicsDisplayItem : MenuItem {
 	}
 };
 
-Menu *XFXWaveModuleWidget::createContextMenu() {
-	Menu *menu = ModuleWidget::createContextMenu();
+struct XFXWaveModuleWidget : ModuleWidget {
+	XFXWaveModuleWidget(XFXWaveModule *module) : ModuleWidget(module) {
+		box.size = Vec(26*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
 
-	menu->addChild(construct<XFXResetHarmonicsDisplayItem>(&MenuEntry::text, "Reset Harmonics", &XFXResetHarmonicsDisplayItem::module, dynamic_cast<XFXWaveModule*>(module)));
+		module->plugin_path = plugin->path;
+		module->loadWavetable();
 
-	return menu;
-}
+		{
+			SVGPanel *panel = new SVGPanel();
+			panel->box.size = box.size;
+			panel->setBackground(SVG::load(assetPlugin(plugin, "res/XFXWavePanel.svg")));
+			addChild(panel);
+		}
+
+		{
+			XFXWavetableDisplay *display = new XFXWavetableDisplay();
+			display->box.pos = Vec(20, 56);
+			display->box.size = Vec(185, 76);
+			display->module = module;
+			addChild(display);
+		}
+
+		{
+			XFXModDisplay *display = new XFXModDisplay();
+			display->box.pos = Vec(267, 64.5);
+			display->box.size = Vec(72, 22);
+			display->module = module;
+			display->mod_num = 1;
+			addChild(display);
+		}
+
+		{
+			XFXModDisplay *display = new XFXModDisplay();
+			display->box.pos = Vec(267, 152);
+			display->box.size = Vec(72, 22);
+			display->module = module;
+			display->mod_num = 2;
+			addChild(display);
+		}
+
+		{
+			XFXModDisplay *display = new XFXModDisplay();
+			display->box.pos = Vec(267, 240);
+			display->box.size = Vec(72, 22);
+			display->module = module;
+			display->mod_num = 3;
+			addChild(display);
+		}
+
+		{
+			XFXHarmonicsDisplay *display = new XFXHarmonicsDisplay();
+			display->box.pos = Vec(10, 246.3);
+			display->box.size = Vec(205, 106);
+			display->module = module;
+			addChild(display);
+		}
+
+		addChild(Widget::create<ScrewSilver>(Vec(RACK_GRID_WIDTH, 0)));
+		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
+		addChild(Widget::create<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+
+		addParam(ParamWidget::create<XFXWaveLargeKnob>(Vec(60 - 39.74/2, 174.5 - 39.74/2), module, XFXWaveModule::POSITION_PARAM, 0.0, 1.0, 0.0));
+		addInput(Port::create<XFXWavePort>(Vec(60 - 11.635, 215.5 - 10.08), Port::INPUT, module, XFXWaveModule::POSITION_INPUT));
+		addParam(ParamWidget::create<XFXWaveSmallestKnob>(Vec(32 - 20/2, 215.5 - 20/2), module, XFXWaveModule::POSITION_TRIM_PARAM, 0.0, 1.0, 0.5));
+
+		addParam(ParamWidget::create<XFXWaveSmallKnob>(Vec(120 - 39.74/2, 167.5 - 25.78/2), module, XFXWaveModule::NOISE_PARAM, 0.0, 1.0, 0.0));
+		addParam(ParamWidget::create<XFXWaveSmallKnob>(Vec(120 - 39.74/2, 219.5 - 25.78/2), module, XFXWaveModule::DETUNE_PARAM, 0.0, 1.0, 0.5));
+
+		addParam(ParamWidget::create<XFXWaveSmallSnapKnob>(Vec(169 - 25.78/2, 167.5 - 25.78/2), module, XFXWaveModule::DENSITY_PARAM, 1.0, 8.0, 1.0));
+		addParam(ParamWidget::create<XFXWaveSmallKnob>(Vec(169 - 25.78/2, 219.5 - 25.78/2), module, XFXWaveModule::SPREAD_PARAM, 0.0, 1.0, 0.5));
+
+		addParam(ParamWidget::create<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 89 + 0.0*(283 - 89) - 39.74/2), module, XFXWaveModule::OCTAVE_PARAM, -3.0, 3.0, 0.0));
+		addParam(ParamWidget::create<XFXWaveLargeSnapKnob>(Vec(236 - 39.74/2, 89 + 0.33*(283 - 89) - 39.74/2), module, XFXWaveModule::SEMI_PARAM, -11.0, 11.0, 0.0));
+		addParam(ParamWidget::create<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 89 + 0.66*(283 - 89) - 39.74/2), module, XFXWaveModule::FINE_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXWaveLargeKnob>(Vec(236 - 39.74/2, 89 + 1.0*(283 - 89)  - 39.74/2), module, XFXWaveModule::LEVEL_PARAM, 0.0, 1.0, 0.7));
+
+		addParam(ParamWidget::create<XFXWaveSmallKnob>(Vec(287 - 25.78/2, 108.5 - 25.78/2), module, XFXWaveModule::MOD1_AMOUNT_PARAM, 0.0, 1.0, 0.0));
+		addInput(Port::create<XFXWavePort>(Vec(319 - 11.635, 108.5 - 10.08), Port::INPUT, module, XFXWaveModule::MOD1_AMOUNT_INPUT));
+		addParam(ParamWidget::create<XFXWaveSmallestKnob>(Vec(348 - 20/2, 108.5 - 20/2), module, XFXWaveModule::MOD1_AMOUNT_TRIM_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXWaveSwitch>(Vec(357 - 12.13/2, 74.5 - 20.56/2), module, XFXWaveModule::MOD1_POST_PARAM, 0.0, 1.0, 0.0));
+
+		addParam(ParamWidget::create<XFXWaveSmallKnob>(Vec(287 - 25.78/2, 196.5 - 25.78/2), module, XFXWaveModule::MOD2_AMOUNT_PARAM, 0.0, 1.0, 0.0));
+		addInput(Port::create<XFXWavePort>(Vec(319 - 11.635, 196.5 - 10.08), Port::INPUT, module, XFXWaveModule::MOD2_AMOUNT_INPUT));
+		addParam(ParamWidget::create<XFXWaveSmallestKnob>(Vec(348 - 20/2, 196.5 - 20/2), module, XFXWaveModule::MOD2_AMOUNT_TRIM_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXWaveSwitch>(Vec(357 - 12.13/2, 162.5 - 20.56/2), module, XFXWaveModule::MOD2_POST_PARAM, 0.0, 1.0, 0.0));
+
+		addParam(ParamWidget::create<XFXWaveSmallKnob>(Vec(287 - 25.78/2, 284.5 - 25.78/2), module, XFXWaveModule::MOD3_AMOUNT_PARAM, 0.0, 1.0, 0.0));
+		addInput(Port::create<XFXWavePort>(Vec(319 - 11.635, 284.5 - 10.08), Port::INPUT, module, XFXWaveModule::MOD3_AMOUNT_INPUT));
+		addParam(ParamWidget::create<XFXWaveSmallestKnob>(Vec(348 - 20/2, 284.5 - 20/2), module, XFXWaveModule::MOD3_AMOUNT_TRIM_PARAM, 0.0, 1.0, 0.5));
+		addParam(ParamWidget::create<XFXWaveSwitch>(Vec(357 - 12.13/2, 250.5 - 20.56/2), module, XFXWaveModule::MOD3_POST_PARAM, 0.0, 1.0, 0.0));
+
+		addInput(Port::create<XFXWavePort>(Vec(264.3 - 11.635, 328 - 10.08), Port::INPUT, module, XFXWaveModule::FM_INPUT));
+		addParam(ParamWidget::create<XFXWaveSmallKnob>(Vec(232.3 - 25.78/2, 328 - 25.78/2), module, XFXWaveModule::FM_PARAM, 0.0, 1.0, 0.0));
+		addInput(Port::create<XFXWavePort>(Vec(292.0 - 11.635, 328 - 10.08), Port::INPUT, module, XFXWaveModule::PITCH_INPUT));
+
+		addOutput(Port::create<XFXWavePort>(Vec(329.0 - 11.635, 328 - 10.08), Port::OUTPUT, module, XFXWaveModule::OUT1_OUTPUT));
+		addOutput(Port::create<XFXWavePort>(Vec(356.7 - 11.635, 328 - 10.08), Port::OUTPUT, module, XFXWaveModule::OUT2_OUTPUT));
+	}
+
+	Menu *createContextMenu() {
+		Menu *menu = ModuleWidget::createContextMenu();
+
+		menu->addChild(construct<XFXResetHarmonicsDisplayItem>(&MenuEntry::text, "Reset Harmonics", &XFXResetHarmonicsDisplayItem::module, dynamic_cast<XFXWaveModule*>(module)));
+
+		return menu;
+	}
+};
+
+Model *modelXFXWaveModule = Model::create<XFXWaveModule, XFXWaveModuleWidget>("Blamsoft", "Blamsoft-XFXWave", "XFX Wave", OSCILLATOR_TAG);

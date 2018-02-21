@@ -16,8 +16,8 @@ void init(rack::Plugin *p) {
 	p->website = "http://blamsoft.com/vcv-rack/xfx-wave/";
 	p->manual = "http://blamsoft.com/wp-content/uploads/2018/02/XFXWaveUserManual.pdf";
 
-	// For each module, specify the ModuleWidget subclass, manufacturer slug (for saving in patches), manufacturer human-readable name, module slug, and module name
-	p->addModel(createModel<XFXWaveModuleWidget>("Blamsoft", "Blamsoft-XFXWave", "XFX Wave", OSCILLATOR_TAG));
+	// Add all Models defined throughout the plugin
+	p->addModel(modelXFXWaveModule);
 
 	// Any other plugin initialization may go here.
 	// As an alternative, consider lazy-loading assets and lookup tables when your module is created to reduce startup times of Rack.
