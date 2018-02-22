@@ -1434,7 +1434,7 @@ struct XFXWaveModuleWidget : ModuleWidget {
 		addOutput(Port::create<XFXWavePort>(Vec(356.7 - 11.635, 328 - 10.08), Port::OUTPUT, module, XFXWaveModule::OUT2_OUTPUT));
 	}
 
-	Menu *createContextMenu() {
+	Menu *createContextMenu() override {
 		Menu *menu = ModuleWidget::createContextMenu();
 
 		menu->addChild(construct<XFXResetHarmonicsDisplayItem>(&MenuEntry::text, "Reset Harmonics", &XFXResetHarmonicsDisplayItem::module, dynamic_cast<XFXWaveModule*>(module)));
