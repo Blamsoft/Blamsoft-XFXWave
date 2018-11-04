@@ -1,3 +1,4 @@
+RACK_DIR = ../..
 SLUG = Blamsoft-XFXWave
 VERSION = 0.6.0
 
