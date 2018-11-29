@@ -139,6 +139,7 @@ struct XFXWaveModule : Module {
 		MOD3_AMOUNT_INPUT,
 		PITCH_INPUT,
 		FM_INPUT,
+		WAVETABLE_INPUT,
 		NUM_INPUTS
 	};
 	enum OutputIds {
@@ -151,6 +152,7 @@ struct XFXWaveModule : Module {
 	};
 
 	SettingsData settings;
+	int current_wavetable;
 	std::string plugin_path;
 	float wavetable_data[WAVETABLE_NUM_FRAMES*WAVETABLE_FRAME_SIZE];
 	float display_waveform[WAVETABLE_FRAME_SIZE];
@@ -169,6 +171,8 @@ struct XFXWaveModule : Module {
 	
 	XFXWaveModule() : Module(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS) {
 		settings.wavetable = 0;
+		current_wavetable = 0;
+
 		settings.mod1_mode = 0;
 		settings.mod2_mode = 0;
 		settings.mod3_mode = 0;
@@ -261,7 +265,7 @@ struct XFXWaveModule : Module {
 		json_t *wavetableJ = json_object_get(rootJ, "wavetable");
 		if (wavetableJ) {
 			settings.wavetable = json_integer_value(wavetableJ);
-			loadWavetable();
+			loadWavetable(settings.wavetable);
 		}
 		json_t *mod1_modeJ = json_object_get(rootJ, "mod1_mode");
 		if (mod1_modeJ) {
@@ -292,7 +296,7 @@ struct XFXWaveModule : Module {
 
 	void randomize() override {
 		settings.wavetable = rand() % NUM_WAVETABLES;
-		loadWavetable();
+		loadWavetable(settings.wavetable);
 		settings.mod1_mode = rand() % NUM_MOD_MODES;
 		settings.mod2_mode = rand() % NUM_MOD_MODES;
 		settings.mod3_mode = rand() % NUM_MOD_MODES;
@@ -304,7 +308,7 @@ struct XFXWaveModule : Module {
 
 	void reset() override {
 		settings.wavetable = 0;
-		loadWavetable();
+		loadWavetable(settings.wavetable);
 		settings.mod1_mode = 0;
 		settings.mod2_mode = 0;
 		settings.mod3_mode = 0;
@@ -319,15 +323,15 @@ struct XFXWaveModule : Module {
 		}
 	}
 	
-	void loadWavetable(void);
+	void loadWavetable(int wavetable);
 	void step() override;
 };
 
-void XFXWaveModule::loadWavetable(void) {
+void XFXWaveModule::loadWavetable(int wavetable) {
 	unsigned int channels;
 	unsigned int sample_rate;
 	drwav_uint64 total_sample_count;
-	std::string wavetable_path = plugin_path + "/res/" + wavetable_files[settings.wavetable];
+	std::string wavetable_path = plugin_path + "/res/" + wavetable_files[wavetable];
 	float *sample_data = drwav_open_and_read_file_f32(wavetable_path.c_str(), &channels, &sample_rate, &total_sample_count);
 	if (sample_data == NULL) {
 		printf("Error: %s\n", wavetable_path.c_str());
@@ -395,7 +399,7 @@ void XFXWaveModule::loadWavetable(void) {
 		// error
 	}
 	// normalize
-	if (settings.wavetable != 64 && settings.wavetable != 65 && settings.wavetable != 66) {
+	if (wavetable != 64 && wavetable != 65 && wavetable != 66) {
 		for (int i = 0; i < WAVETABLE_NUM_FRAMES; i++) {
 			// x_max = max(x);
 			// x_min = min(x);
@@ -439,6 +443,8 @@ void XFXWaveModule::loadWavetable(void) {
 	wavetables->raw_waveforms[OSC1] = wavetable_data;
 	wavetables->wavetable_select[OSC1]++;
 	wavetables->reload[0][OSC1] = true;
+
+	current_wavetable = wavetable;
 }
 
 void XFXWaveModule::step() {
@@ -446,6 +452,19 @@ void XFXWaveModule::step() {
 	properties->table_size = 2;
 	properties->system_sample_rate = engineGetSampleRate();
 	properties->master_tune_value = 440;
+
+	int wavetable_with_mod = settings.wavetable;
+ 	wavetable_with_mod += (int)(0.1*(NUM_WAVETABLES-1)*inputs[WAVETABLE_INPUT].value + 0.5f);
+	if (wavetable_with_mod < 0) {
+		wavetable_with_mod = 0;
+	}
+	else if (wavetable_with_mod > NUM_WAVETABLES-1) {
+		wavetable_with_mod = NUM_WAVETABLES-1;
+	}
+
+	if (wavetable_with_mod != current_wavetable) {
+		loadWavetable(wavetable_with_mod);
+	}
 
 	properties->osc1_wavetable_position_with_cv = params[POSITION_PARAM].value;
 	properties->osc1_wavetable_position_with_cv += 0.1*(-1.0f + 2.0f*params[POSITION_TRIM_PARAM].value)*inputs[POSITION_INPUT].value;
@@ -749,7 +768,7 @@ struct XFXWavetableDisplayItem : MenuItem {
 
 	void onAction(EventAction &e) override {
 		module->settings.wavetable = wavetable;
-		module->loadWavetable();
+		module->loadWavetable(module->settings.wavetable);
 	}
 
 	void step() override {
@@ -908,7 +927,7 @@ struct XFXWavetableDisplay : OpaqueWidget {
 		nvgFillColor(vg, nvgTransRGBA(textColor, 20));
 		nvgText(vg, textPos.x, textPos.y, "~~~~~~~~~~~~~~~~", NULL);
 		nvgFillColor(vg, textColor);
-		nvgText(vg, textPos.x, textPos.y, wavetable_menu_names[module->settings.wavetable], NULL);
+		nvgText(vg, textPos.x, textPos.y, wavetable_menu_names[module->current_wavetable], NULL);
 
 		drawZeroLine(vg);
 		drawTopLine(vg);
@@ -1339,7 +1358,7 @@ struct XFXWaveModuleWidget : ModuleWidget {
 		box.size = Vec(26*RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
 
 		module->plugin_path = plugin->path;
-		module->loadWavetable();
+		module->loadWavetable(module->settings.wavetable);
 
 		{
 			SVGPanel *panel = new SVGPanel();
@@ -1395,6 +1414,8 @@ struct XFXWaveModuleWidget : ModuleWidget {
 		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
 		addChild(Widget::create<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 		addChild(Widget::create<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+
+		addInput(Port::create<XFXWavePort>(Vec(60 - 11.635, 38.0 - 10.08), Port::INPUT, module, XFXWaveModule::WAVETABLE_INPUT));
 
 		addParam(ParamWidget::create<XFXWaveLargeKnob>(Vec(60 - 39.74/2, 174.5 - 39.74/2), module, XFXWaveModule::POSITION_PARAM, 0.0, 1.0, 0.0));
 		addInput(Port::create<XFXWavePort>(Vec(60 - 11.635, 215.5 - 10.08), Port::INPUT, module, XFXWaveModule::POSITION_INPUT));
