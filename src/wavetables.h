@@ -473,7 +473,7 @@ public:
        
     inline void waveforms_tick_no_incr(int voice, float4x32 *output, float4x32 *raw_output, float4x32 *x, float4x32 fm_phase, float4x32 rm_amp, float4x32 *output_for_fm_rm, float4x32 *masks, int max_unison_density, float4x32 *spread_left_mult, float4x32 *spread_right_mult) {
         TJBox_Float32 table_size = (TJBox_Float32)(MIN_TABLE_SIZE<<properties->table_size);
-        const float4x32 table_size_vec = {table_size, table_size, table_size, table_size};
+        float4x32 table_size_vec = {table_size, table_size, table_size, table_size};
         const float4x32 ones_float = {1.0f, 1.0f, 1.0f, 1.0f};
         const int4x32 ones_int = {1, 1, 1, 1};
         for (int uni = 0; uni < max_unison_density; uni++) {
@@ -507,7 +507,7 @@ public:
     
     inline void waveforms_tick(int voice, float4x32 *output, float4x32 *raw_output, float4x32 *x, float4x32 fm_phase, float4x32 rm_amp, float4x32 *output_for_fm_rm, float4x32 *frequencies, float4x32 *frequencies_filtered, float4x32 *masks, int max_unison_density, float4x32 *spread_left_mult, float4x32 *spread_right_mult) {
         TJBox_Float32 table_size = (TJBox_Float32)(MIN_TABLE_SIZE<<properties->table_size);
-        const float4x32 table_size_vec = {table_size, table_size, table_size, table_size};
+        float4x32 table_size_vec = {table_size, table_size, table_size, table_size};
         const float4x32 ones_float = {1.0f, 1.0f, 1.0f, 1.0f};
         const int4x32 ones_int = {1, 1, 1, 1};
         for (int uni = 0; uni < max_unison_density; uni++) {
@@ -545,7 +545,7 @@ public:
     
     inline void waveforms_prev_tick(int voice, float4x32 *output, float4x32 *raw_output, float4x32 *x, float4x32 fm_phase, float4x32 rm_amp, float4x32 *output_for_fm_rm, float4x32 *frequencies, float4x32 *frequencies_filtered, float4x32 *masks, int max_unison_density, float4x32 *spread_left_mult, float4x32 *spread_right_mult) {
         TJBox_Float32 table_size = (TJBox_Float32)(MIN_TABLE_SIZE<<properties->table_size);
-        const float4x32 table_size_vec = {table_size, table_size, table_size, table_size};
+        float4x32 table_size_vec = {table_size, table_size, table_size, table_size};
         const float4x32 ones_float = {1.0f, 1.0f, 1.0f, 1.0f};
         const int4x32 ones_int = {1, 1, 1, 1};
         for (int uni = 0; uni < max_unison_density; uni++) {
