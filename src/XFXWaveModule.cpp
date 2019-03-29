@@ -20,7 +20,7 @@
 #define WAVETABLE_NUM_FRAMES 256
 #define UPDATE_DIVIDER 1024
 
-#define my_fabs(a) (((a) < 0) ? -(a) : (a)) 
+#define my_fabs(a) (((a) < 0) ? -(a) : (a))
 
 static const char *wavetable_files[] = {
     "Basic Waves.wav",
@@ -104,6 +104,16 @@ struct SettingsData {
 	float phases[NUM_GUI_HARMONICS];
 };
 
+struct EnableParamQuantity : ParamQuantity {
+	std::string getDisplayValueString() override {
+		if (!module) return ui::Quantity::getDisplayValueString();
+		float v = getDisplayValue();
+		if (v == 0.f) return string::f("Off");
+		if (v == 1.f) return string::f("On");
+		return string::f("getDisplayValueString() error");
+	}
+};
+
 struct XFXWaveModule : Module {
 	enum ParamIds {
 		POSITION_PARAM,
@@ -184,13 +194,13 @@ struct XFXWaveModule : Module {
 		params[LEVEL_PARAM].config(0.f, 1.f, 0.7f, "Level", "%", 0.f, 100.f, 0.f);
 		params[MOD1_AMOUNT_PARAM].config(0.f, 1.f, 0.f, "Mod 1", "%", 0.f, 100.f, 0.f);
 		params[MOD1_AMOUNT_TRIM_PARAM].config(0.f, 1.f, 0.5f, "Mod 1 Input Amount", "%", 0.f, 200.f, -100.f);
-		params[MOD1_POST_PARAM].config(0.f, 1.f, 0.f, "Mod 1 Post");
+		params[MOD1_POST_PARAM].config<EnableParamQuantity>(0.f, 1.f, 0.f, "Mod 1 Post");
 		params[MOD2_AMOUNT_PARAM].config(0.f, 1.f, 0.f, "Mod 2", "%", 0.f, 100.f, 0.f);
 		params[MOD2_AMOUNT_TRIM_PARAM].config(0.f, 1.f, 0.5f, "Mod 2 Input Amount", "%", 0.f, 200.f, -100.f);
-		params[MOD2_POST_PARAM].config(0.f, 1.f, 0.f, "Mod 2 Post");
+		params[MOD2_POST_PARAM].config<EnableParamQuantity>(0.f, 1.f, 0.f, "Mod 2 Post");
 		params[MOD3_AMOUNT_PARAM].config(0.f, 1.f, 0.f, "Mod 3", "%", 0.f, 100.f, 0.f);
 		params[MOD3_AMOUNT_TRIM_PARAM].config(0.f, 1.f, 0.5f, "Mod 3 Input Amount", "%", 0.f, 200.f, -100.f);
-		params[MOD3_POST_PARAM].config(0.f, 1.f, 0.f, "Mod 3 Post");
+		params[MOD3_POST_PARAM].config<EnableParamQuantity>(0.f, 1.f, 0.f, "Mod 3 Post");
 		params[FM_PARAM].config(0.f, 1.f, 0.f, "FM Amount", "%", 0.f, 100.f, 0.f);
 
 		settings.wavetable = 0;
