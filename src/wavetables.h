@@ -1,3 +1,5 @@
+//#include "logger.hpp"
+//using namespace rack;
 #define INTERNAL_SAMPLE_RATE properties->system_sample_rate
 #define NUM_OSCILLATORS 1
 #define NUM_VOICES 16
@@ -133,7 +135,7 @@ public:
     void display_raw_waveform(int osc, int pos);
     void display_current_processed_waveform(int voice, int osc);
     int wavetable_select[NUM_OSCILLATORS];
-    bool reload[NUM_VOICES][NUM_OSCILLATORS];
+    bool reload[NUM_OSCILLATORS];
     
     wavetables_t(data_t const *const properties_init) : properties(properties_init) {
         fft_cfg_0 = kiss_fftr_alloc(MIN_TABLE_SIZE<<0, false, 0, 0);
@@ -168,7 +170,7 @@ public:
                 current_processed_waveform_magnitude[voice][osc] = -1.0f;
                 current_processed_waveform_phase[voice][osc] = -1.0f;
                 //current_processed_waveform_spectrum[voice][osc] = -1.0f;
-                reload[voice][osc] = false;
+                reload[osc] = false;
             }
             for (int j = 0; j < NUM_CACHED_WAVETABLES; j++) {
                 use_counters[osc][j] = 0;
@@ -197,7 +199,7 @@ public:
                 processed_waveforms_eq_depth[osc][j] = -1;
             }
             for (int voice = 0; voice < NUM_VOICES; voice++) {
-                processed_waveform_cross_fade_buffers[voice][osc]= new TJBox_Float32[MAX_TABLE_SIZE+1];
+                processed_waveform_cross_fade_buffers[voice][osc] = new TJBox_Float32[MAX_TABLE_SIZE+1];
                 memset(processed_waveform_cross_fade_buffers[voice][osc], 0, (MAX_TABLE_SIZE+1)*sizeof(TJBox_Float32));
                 processed_waveform_pointers[voice][osc] = processed_waveform_cross_fade_buffers[voice][osc];
                 processed_waveform_pointers_prev[voice][osc] = processed_waveform_cross_fade_buffers[voice][osc];
@@ -360,7 +362,7 @@ public:
                 }
             }
             
-            //WriteDebug("Forward FFT! cache_loc = %d, num_harm = %d, position = %d, mod1_amt = %d, mod2_amt = %d, mod3_amt = %d\n", cache_loc, num_harm, position, mod1_amt, mod2_amt, mod3_amt);
+            //WARN("Forward FFT! voice = %d, wavetable_select = %d, cache_loc = %d, num_harm = %d, position = %d, mod1_amt = %d, mod2_amt = %d, mod3_amt = %d", voice, wavetable_select[osc], cache_loc, num_harm, position, mod1_amt, mod2_amt, mod3_amt);
             current_processed_waveform_position[voice][osc] = position;
             current_processed_waveform_mod1_amt[voice][osc] = mod1_amt;
             current_processed_waveform_mod2_amt[voice][osc] = mod2_amt;
@@ -427,7 +429,7 @@ public:
         // This waveform is the latest
         use_counters[osc][cache_loc] = IN_USE;
         last_cache_loc[voice][osc] = cache_loc;
-        //WriteDebug("Cache miss! osc = %d, cache_loc = %d, num_harm = %d, position = %d, mod1_amt = %d, mod2_amt = %d, mod3_amt = %d\n", osc, cache_loc, num_harm, position, mod1_amt, mod2_amt, mod3_amt);
+        //WARN("Cache miss! osc = %d, cache_loc = %d, num_harm = %d, position = %d, mod1_amt = %d, mod2_amt = %d, mod3_amt = %d", osc, cache_loc, num_harm, position, mod1_amt, mod2_amt, mod3_amt);
         return processed_waveforms[osc][cache_loc];
     }
     
@@ -451,7 +453,7 @@ public:
             }
             bool miss = false;
             TJBox_Float32 *cross_fade_buffer = processed_waveform_cross_fade_buffers[voice][osc];
-            TJBox_Float32 *processed_waveform_buffer = lookup_processed_waveform(&miss, cross_fade_buffer, voice, osc, max_num_harm, frequencies[0][osc], positions[osc], mod1_selects[osc], mod2_selects[osc], mod3_selects[osc], mod1_amts[osc], mod2_amts[osc], mod3_amts[osc], eq_offsets[osc], eq_depths[osc]);
+            TJBox_Float32 *processed_waveform_buffer = lookup_processed_waveform(&miss, cross_fade_buffer, 0, osc, max_num_harm, frequencies[0][osc], positions[osc], mod1_selects[osc], mod2_selects[osc], mod3_selects[osc], mod1_amts[osc], mod2_amts[osc], mod3_amts[osc], eq_offsets[osc], eq_depths[osc]);
             if (miss) {
                 // need to use buffer in case current waveform is replaced
                 processed_waveform_pointers_prev[voice][osc] = cross_fade_buffer;

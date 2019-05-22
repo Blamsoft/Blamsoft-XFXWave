@@ -19,6 +19,7 @@
 #define WAVETABLE_FRAME_SIZE 2048
 #define WAVETABLE_NUM_FRAMES 256
 #define UPDATE_DIVIDER 1024
+#define NUM_CHANNELS 16
 
 #define my_fabs(a) (((a) < 0) ? -(a) : (a))
 
@@ -170,13 +171,14 @@ struct XFXWaveModule : Module {
 	data_t *properties;
 	data_t *properties_prev;
 	wavetables_t *wavetables;
-	oscillators_t *oscillators[NUM_VOICES];
-	oscillators_t *oscillators_prev[NUM_VOICES];
+	oscillators_t *oscillators[NUM_CHANNELS];
+	oscillators_t *oscillators_prev[NUM_CHANNELS];
 	int my_counter;
 	int osc1_unison_density_value_prev;
-	float cross_fade_counter[NUM_VOICES];
+	float cross_fade_counter[NUM_CHANNELS];
 	float cross_fade_increment;
-	bool cross_fade[NUM_VOICES];
+	bool cross_fade[NUM_CHANNELS];
+	int num_channels_prev;
 	
 	XFXWaveModule() {
 		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
@@ -226,7 +228,8 @@ struct XFXWaveModule : Module {
 			display_waveform[i] = 0.0;
 		}
 		wavetables->raw_waveforms[OSC1] = wavetable_data;
-		wavetables->wavetable_select[OSC1]++;
+
+		my_counter = UPDATE_DIVIDER;
 
 		for (int i = 0; i < NUM_GUI_HARMONICS; i++) {
 			if (i == 0) {
@@ -244,22 +247,23 @@ struct XFXWaveModule : Module {
 
 		osc1_unison_density_value_prev = 1;
 		cross_fade_increment = 250;
-		my_counter = UPDATE_DIVIDER;
 
-		for (int c = 0; c < NUM_VOICES; c++) {
+		for (int c = 0; c < NUM_CHANNELS; c++) {
 			oscillators[c] = new oscillators_t(properties, wavetables, c);
 			oscillators_prev[c] = new oscillators_t(properties_prev, wavetables, c);
 			cross_fade_counter[c] = 0;
 			cross_fade[c] = false;
-			wavetables->reload[c][OSC1] = true;
 		}
+
+		wavetables->reload[OSC1] = true;
+		num_channels_prev = 1;
 	}
 
 	~XFXWaveModule() {
 		free(fft_cfg);
 		free(ifft_cfg);
 
-		for (int c = 0; c < NUM_VOICES; c++) {
+		for (int c = 0; c < NUM_CHANNELS; c++) {
 			delete oscillators[c];
 			delete oscillators_prev[c];
 		}
@@ -472,10 +476,8 @@ void XFXWaveModule::loadWavetable(int wavetable) {
 
 	drwav_free(sample_data);
 	wavetables->raw_waveforms[OSC1] = wavetable_data;
-	wavetables->wavetable_select[OSC1]++;
-	for (int c = 0; c < NUM_VOICES; c++) {
-		wavetables->reload[c][OSC1] = true;
-	}
+	wavetables->reload[OSC1] = true;
+	my_counter = UPDATE_DIVIDER;
 }
 
 void XFXWaveModule::process(const ProcessArgs &args) {
@@ -495,6 +497,10 @@ void XFXWaveModule::process(const ProcessArgs &args) {
 
 	if (wavetable_with_mod != current_wavetable) {
 		loadWavetable(wavetable_with_mod);
+	}
+	if (wavetables->reload[OSC1] == true) {
+		wavetables->wavetable_select[OSC1]++;
+		wavetables->reload[OSC1] = false;
 	}
 
 	properties->osc1_wavetable_position_with_cv = params[POSITION_PARAM].getValue();
@@ -535,6 +541,15 @@ void XFXWaveModule::process(const ProcessArgs &args) {
 
 	properties->tick(1);
 
+	int num_channels = inputs[PITCH_INPUT].channels;
+	if (num_channels < 1) {
+		num_channels = 1;
+	}
+	if (num_channels != num_channels_prev) {
+		num_channels_prev = num_channels;
+		my_counter = UPDATE_DIVIDER;
+	}
+
 	outputs[OUT1_OUTPUT].setChannels(inputs[PITCH_INPUT].channels);
 	outputs[OUT2_OUTPUT].setChannels(inputs[PITCH_INPUT].channels);
 
@@ -553,6 +568,19 @@ void XFXWaveModule::process(const ProcessArgs &args) {
 		properties_prev->osc1_unison_density_value = osc1_unison_density_value_prev;
 		osc1_unison_density_value_prev = properties->osc1_unison_density_value;
 		my_counter = UPDATE_DIVIDER;
+	}
+
+	if (my_counter == UPDATE_DIVIDER) {
+		int osc1_mod1_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod1_amount_with_cv + 0.5f);
+		int osc1_mod2_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod2_amount_with_cv + 0.5f);
+		int osc1_mod3_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod3_amount_with_cv + 0.5f);
+		wavetables->update_current_processed_waveform(0, OSC1, properties->osc1_wavetable_position_with_cv_value-1, properties->osc1_mod1_select, properties->osc1_mod2_select, properties->osc1_mod3_select, osc1_mod1_amount_with_cv, osc1_mod2_amount_with_cv, osc1_mod3_amount_with_cv);
+		for (int i = 0; i < WAVETABLE_FRAME_SIZE; i++) {
+			display_waveform[i] = wavetables->current_processed_waveform[0][OSC1][i];
+		}
+		wavetables->decrement_use_counters();
+		wavetables->load_gui_harmonics(OSC1, settings.magnitudes, settings.phases);
+		my_counter = 0;
 	}
 
 	for (int c = 0; c < inputs[PITCH_INPUT].channels; c++) {
@@ -585,20 +613,6 @@ void XFXWaveModule::process(const ProcessArgs &args) {
 		outputs[OUT2_OUTPUT].setVoltage(13*output[1][OSC1], c);
 	}
 
-	if (my_counter == UPDATE_DIVIDER) {
-		int osc1_mod1_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod1_amount_with_cv + 0.5f);
-		int osc1_mod2_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod2_amount_with_cv + 0.5f);
-		int osc1_mod3_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod3_amount_with_cv + 0.5f);
-		for (int c = 0; c < inputs[PITCH_INPUT].channels; c++) {
-			wavetables->update_current_processed_waveform(c, OSC1, properties->osc1_wavetable_position_with_cv_value-1, properties->osc1_mod1_select, properties->osc1_mod2_select, properties->osc1_mod3_select, osc1_mod1_amount_with_cv, osc1_mod2_amount_with_cv, osc1_mod3_amount_with_cv);
-		}
-		for (int i = 0; i < WAVETABLE_FRAME_SIZE; i++) {
-			display_waveform[i] = wavetables->current_processed_waveform[0][OSC1][i];
-		}
-		wavetables->decrement_use_counters();
-		wavetables->load_gui_harmonics(OSC1, settings.magnitudes, settings.phases);
-		my_counter = 0;
-	}
 	my_counter++;
 }
 
