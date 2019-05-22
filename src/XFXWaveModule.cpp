@@ -550,11 +550,11 @@ void XFXWaveModule::process(const ProcessArgs &args) {
 		my_counter = UPDATE_DIVIDER;
 	}
 
-	outputs[OUT1_OUTPUT].setChannels(inputs[PITCH_INPUT].channels);
-	outputs[OUT2_OUTPUT].setChannels(inputs[PITCH_INPUT].channels);
+	outputs[OUT1_OUTPUT].setChannels(num_channels);
+	outputs[OUT2_OUTPUT].setChannels(num_channels);
 
 	if (properties->osc1_unison_density_value != osc1_unison_density_value_prev) {
-		for (int c = 0; c < inputs[PITCH_INPUT].channels; c++) {
+		for (int c = 0; c < num_channels; c++) {
 			oscillators_t *swap = oscillators_prev[c];
 			oscillators_prev[c] = oscillators[c];
 			oscillators[c] = swap;
@@ -583,7 +583,7 @@ void XFXWaveModule::process(const ProcessArgs &args) {
 		my_counter = 0;
 	}
 
-	for (int c = 0; c < inputs[PITCH_INPUT].channels; c++) {
+	for (int c = 0; c < num_channels; c++) {
 		float4x32 output[2];
 		output[0] = zeros;
 		output[1] = zeros;
