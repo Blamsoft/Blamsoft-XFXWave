@@ -14,6 +14,7 @@
 		{
 			"slug": "Blamsoft-XFXWave",
 			"name": "XFX Wave",
+			"description": "Wavetable Oscillator",
 			"tags": ["Oscillator"]
 		}
 	]

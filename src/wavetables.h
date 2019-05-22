@@ -1,6 +1,6 @@
 #define INTERNAL_SAMPLE_RATE properties->system_sample_rate
 #define NUM_OSCILLATORS 1
-#define NUM_VOICES 1
+#define NUM_VOICES 16
 #define MOD_AMT_MAX 2047
 
 #define OSC1 0

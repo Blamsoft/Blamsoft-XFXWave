@@ -106,7 +106,7 @@ struct SettingsData {
 
 struct EnableParamQuantity : ParamQuantity {
 	std::string getDisplayValueString() override {
-		if (!module) return ui::Quantity::getDisplayValueString();
+		if (!module) return Quantity::getDisplayValueString();
 		float v = getDisplayValue();
 		if (v == 0.f) return string::f("Off");
 		if (v == 1.f) return string::f("On");
@@ -170,38 +170,38 @@ struct XFXWaveModule : Module {
 	data_t *properties;
 	data_t *properties_prev;
 	wavetables_t *wavetables;
-	oscillators_t *oscillators;
-	oscillators_t *oscillators_prev;
+	oscillators_t *oscillators[NUM_VOICES];
+	oscillators_t *oscillators_prev[NUM_VOICES];
 	int my_counter;
 	int osc1_unison_density_value_prev;
-	float cross_fade_counter;
+	float cross_fade_counter[NUM_VOICES];
 	float cross_fade_increment;
-	bool cross_fade;
+	bool cross_fade[NUM_VOICES];
 	
 	XFXWaveModule() {
 		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
 
 		// min, max, default, name, units, base, mult, offset
-		params[POSITION_PARAM].config(0.f, 1.f, 0.f, "Position", "", 0.f, 255.f, 1.f);
-		params[POSITION_TRIM_PARAM].config(0.f, 1.f, 0.5f, "Position Input Amount", "%", 0.f, 200.f, -100.f);
-		params[NOISE_PARAM].config(0.f, 1.f, 0.f, "Noise", "%", 0.f, 100.f, 0.f);
-		params[DETUNE_PARAM].config(0.f, 1.f, 0.5f, "Detune", "%", 0.f, 100.f, 0.f);
-		params[DENSITY_PARAM].config(1.f, 8.f, 1.f, "Density");
-		params[SPREAD_PARAM].config(0.f, 1.f, 0.5f, "Spread", "%", 0.f, 100.f, 0.f);
-		params[OCTAVE_PARAM].config(-3.f, 3.f, 0.f, "Octave");
-		params[SEMI_PARAM].config(-11.f, 11.f, 0.f, "Semitones");
-		params[FINE_PARAM].config(0.f, 1.f, 0.5f, "Fine", "semitones", 0.f, 1.f, -0.5f);
-		params[LEVEL_PARAM].config(0.f, 1.f, 0.7f, "Level", "%", 0.f, 100.f, 0.f);
-		params[MOD1_AMOUNT_PARAM].config(0.f, 1.f, 0.f, "Mod 1", "%", 0.f, 100.f, 0.f);
-		params[MOD1_AMOUNT_TRIM_PARAM].config(0.f, 1.f, 0.5f, "Mod 1 Input Amount", "%", 0.f, 200.f, -100.f);
-		params[MOD1_POST_PARAM].config<EnableParamQuantity>(0.f, 1.f, 0.f, "Mod 1 Post");
-		params[MOD2_AMOUNT_PARAM].config(0.f, 1.f, 0.f, "Mod 2", "%", 0.f, 100.f, 0.f);
-		params[MOD2_AMOUNT_TRIM_PARAM].config(0.f, 1.f, 0.5f, "Mod 2 Input Amount", "%", 0.f, 200.f, -100.f);
-		params[MOD2_POST_PARAM].config<EnableParamQuantity>(0.f, 1.f, 0.f, "Mod 2 Post");
-		params[MOD3_AMOUNT_PARAM].config(0.f, 1.f, 0.f, "Mod 3", "%", 0.f, 100.f, 0.f);
-		params[MOD3_AMOUNT_TRIM_PARAM].config(0.f, 1.f, 0.5f, "Mod 3 Input Amount", "%", 0.f, 200.f, -100.f);
-		params[MOD3_POST_PARAM].config<EnableParamQuantity>(0.f, 1.f, 0.f, "Mod 3 Post");
-		params[FM_PARAM].config(0.f, 1.f, 0.f, "FM Amount", "%", 0.f, 100.f, 0.f);
+		configParam(POSITION_PARAM, 0.f, 1.f, 0.f, "Position", "", 0.f, 255.f, 1.f);
+		configParam(POSITION_TRIM_PARAM, 0.f, 1.f, 0.5f, "Position Input Amount", "%", 0.f, 200.f, -100.f);
+		configParam(NOISE_PARAM, 0.f, 1.f, 0.f, "Noise", "%", 0.f, 100.f, 0.f);
+		configParam(DETUNE_PARAM, 0.f, 1.f, 0.5f, "Detune", "%", 0.f, 100.f, 0.f);
+		configParam(DENSITY_PARAM, 1.f, 8.f, 1.f, "Density");
+		configParam(SPREAD_PARAM, 0.f, 1.f, 0.5f, "Spread", "%", 0.f, 100.f, 0.f);
+		configParam(OCTAVE_PARAM, -3.f, 3.f, 0.f, "Octave");
+		configParam(SEMI_PARAM, -11.f, 11.f, 0.f, "Semitones");
+		configParam(FINE_PARAM, 0.f, 1.f, 0.5f, "Fine", "semitones", 0.f, 1.f, -0.5f);
+		configParam(LEVEL_PARAM, 0.f, 1.f, 0.7f, "Level", "%", 0.f, 100.f, 0.f);
+		configParam(MOD1_AMOUNT_PARAM, 0.f, 1.f, 0.f, "Mod 1", "%", 0.f, 100.f, 0.f);
+		configParam(MOD1_AMOUNT_TRIM_PARAM, 0.f, 1.f, 0.5f, "Mod 1 Input Amount", "%", 0.f, 200.f, -100.f);
+		configParam<EnableParamQuantity>(MOD1_POST_PARAM, 0.f, 1.f, 0.f, "Mod 1 Post");
+		configParam(MOD2_AMOUNT_PARAM, 0.f, 1.f, 0.f, "Mod 2", "%", 0.f, 100.f, 0.f);
+		configParam(MOD2_AMOUNT_TRIM_PARAM, 0.f, 1.f, 0.5f, "Mod 2 Input Amount", "%", 0.f, 200.f, -100.f);
+		configParam<EnableParamQuantity>(MOD2_POST_PARAM, 0.f, 1.f, 0.f, "Mod 2 Post");
+		configParam(MOD3_AMOUNT_PARAM, 0.f, 1.f, 0.f, "Mod 3", "%", 0.f, 100.f, 0.f);
+		configParam(MOD3_AMOUNT_TRIM_PARAM, 0.f, 1.f, 0.5f, "Mod 3 Input Amount", "%", 0.f, 200.f, -100.f);
+		configParam<EnableParamQuantity>(MOD3_POST_PARAM, 0.f, 1.f, 0.f, "Mod 3 Post");
+		configParam(FM_PARAM, 0.f, 1.f, 0.f, "FM Amount", "%", 0.f, 100.f, 0.f);
 
 		settings.wavetable = 0;
 		current_wavetable = settings.wavetable + 1;
@@ -218,10 +218,6 @@ struct XFXWaveModule : Module {
 		properties_prev = new data_t();
 		properties->osc1_mix = 1.0;
 		wavetables = new wavetables_t(properties);
-		oscillators = new oscillators_t(properties, wavetables, 0);
-		oscillators_prev = new oscillators_t(properties_prev, wavetables, 0);
-
-		my_counter = UPDATE_DIVIDER;
 
 		for (int i = 0; i < WAVETABLE_NUM_FRAMES*WAVETABLE_FRAME_SIZE; i++) {
 			wavetable_data[i] = 0.0;
@@ -231,7 +227,6 @@ struct XFXWaveModule : Module {
 		}
 		wavetables->raw_waveforms[OSC1] = wavetable_data;
 		wavetables->wavetable_select[OSC1]++;
-		wavetables->reload[0][OSC1] = true;
 
 		for (int i = 0; i < NUM_GUI_HARMONICS; i++) {
 			if (i == 0) {
@@ -248,17 +243,26 @@ struct XFXWaveModule : Module {
 		}
 
 		osc1_unison_density_value_prev = 1;
-		cross_fade_counter = 0;
 		cross_fade_increment = 250;
-		cross_fade = false;
+		my_counter = UPDATE_DIVIDER;
+
+		for (int c = 0; c < NUM_VOICES; c++) {
+			oscillators[c] = new oscillators_t(properties, wavetables, c);
+			oscillators_prev[c] = new oscillators_t(properties_prev, wavetables, c);
+			cross_fade_counter[c] = 0;
+			cross_fade[c] = false;
+			wavetables->reload[c][OSC1] = true;
+		}
 	}
 
 	~XFXWaveModule() {
 		free(fft_cfg);
 		free(ifft_cfg);
 
-		delete oscillators;
-		delete oscillators_prev;
+		for (int c = 0; c < NUM_VOICES; c++) {
+			delete oscillators[c];
+			delete oscillators_prev[c];
+		}
 		delete wavetables;
 		delete properties;
 		delete properties_prev;
@@ -469,7 +473,9 @@ void XFXWaveModule::loadWavetable(int wavetable) {
 	drwav_free(sample_data);
 	wavetables->raw_waveforms[OSC1] = wavetable_data;
 	wavetables->wavetable_select[OSC1]++;
-	wavetables->reload[0][OSC1] = true;
+	for (int c = 0; c < NUM_VOICES; c++) {
+		wavetables->reload[c][OSC1] = true;
+	}
 }
 
 void XFXWaveModule::process(const ProcessArgs &args) {
@@ -529,65 +535,74 @@ void XFXWaveModule::process(const ProcessArgs &args) {
 
 	properties->tick(1);
 
+	outputs[OUT1_OUTPUT].setChannels(inputs[PITCH_INPUT].channels);
+	outputs[OUT2_OUTPUT].setChannels(inputs[PITCH_INPUT].channels);
+
 	if (properties->osc1_unison_density_value != osc1_unison_density_value_prev) {
-		oscillators_t *swap = oscillators_prev;
-		oscillators_prev = oscillators;
-		oscillators = swap;
-		oscillators->properties = properties;
-		oscillators_prev->properties = properties_prev;
+		for (int c = 0; c < inputs[PITCH_INPUT].channels; c++) {
+			oscillators_t *swap = oscillators_prev[c];
+			oscillators_prev[c] = oscillators[c];
+			oscillators[c] = swap;
+			oscillators[c]->properties = properties;
+			oscillators_prev[c]->properties = properties_prev;
+			// Start cross fade
+			cross_fade[c] = true;
+			cross_fade_counter[c] = 0.0;
+		}
 		properties_prev->copy(properties);
 		properties_prev->osc1_unison_density_value = osc1_unison_density_value_prev;
 		osc1_unison_density_value_prev = properties->osc1_unison_density_value;
-		// Start cross fade
-		cross_fade = true;
-		cross_fade_counter = 0.0;
 		my_counter = UPDATE_DIVIDER;
 	}
 
-	float4x32 output[2];
-	output[0] = zeros;
-	output[1] = zeros;
-	float midi_nums[] = {(float)(60 + 12.0*inputs[PITCH_INPUT].getVoltage()), 60, 60, 60};
-	oscillators->tick(output, midi_nums, 2*params[FM_PARAM].getValue()*inputs[FM_INPUT].getVoltage(), inputs[FM_INPUT].isConnected(), my_counter);
+	for (int c = 0; c < inputs[PITCH_INPUT].channels; c++) {
+		float4x32 output[2];
+		output[0] = zeros;
+		output[1] = zeros;
+		float midi_nums[] = {(float)(60 + 12.0*inputs[PITCH_INPUT].getVoltage(c)), 60, 60, 60};
+		oscillators[c]->tick(output, midi_nums, 2*params[FM_PARAM].getValue()*inputs[FM_INPUT].getVoltage(), inputs[FM_INPUT].isConnected(), my_counter);
 
-	if (cross_fade) {
-		float4x32 output_prev[2];
-		output_prev[0] = zeros;
-		output_prev[1] = zeros;
-		oscillators_prev->tick(output_prev, midi_nums, 2*params[FM_PARAM].getValue()*inputs[FM_INPUT].getVoltage(), inputs[FM_INPUT].isConnected(), my_counter);
+		if (cross_fade[c]) {
+			float4x32 output_prev[2];
+			output_prev[0] = zeros;
+			output_prev[1] = zeros;
+			oscillators_prev[c]->tick(output_prev, midi_nums, 2*params[FM_PARAM].getValue()*inputs[FM_INPUT].getVoltage(), inputs[FM_INPUT].isConnected(), my_counter);
 
-		float cross_fader = (float)cross_fade_counter/properties->system_sample_rate;
-		float4x32 cross_fader_vec = {cross_fader, cross_fader, cross_fader, cross_fader};
-		output[0] = cross_fader_vec*output[0] + (ones-cross_fader_vec)*output_prev[0];
-		output[1] = cross_fader_vec*output[1] + (ones-cross_fader_vec)*output_prev[1];
+			float cross_fader = (float)cross_fade_counter[c]/properties->system_sample_rate;
+			float4x32 cross_fader_vec = {cross_fader, cross_fader, cross_fader, cross_fader};
+			output[0] = cross_fader_vec*output[0] + (ones-cross_fader_vec)*output_prev[0];
+			output[1] = cross_fader_vec*output[1] + (ones-cross_fader_vec)*output_prev[1];
 
-		if (cross_fade_counter < properties->system_sample_rate) {
-        	cross_fade_counter += cross_fade_increment;
-        }
-		if (cross_fade_counter >= properties->system_sample_rate) {
-            cross_fade = false;
-        }
+			if (cross_fade_counter[c] < properties->system_sample_rate) {
+				cross_fade_counter[c] += cross_fade_increment;
+			}
+			if (cross_fade_counter[c] >= properties->system_sample_rate) {
+				cross_fade[c] = false;
+			}
+		}
+
+		outputs[OUT1_OUTPUT].setVoltage(13*output[0][OSC1], c);
+		outputs[OUT2_OUTPUT].setVoltage(13*output[1][OSC1], c);
 	}
 
 	if (my_counter == UPDATE_DIVIDER) {
 		int osc1_mod1_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod1_amount_with_cv + 0.5f);
 		int osc1_mod2_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod2_amount_with_cv + 0.5f);
 		int osc1_mod3_amount_with_cv = (int)(MOD_AMT_MAX*properties->osc1_mod3_amount_with_cv + 0.5f);
-		wavetables->update_current_processed_waveform(0, OSC1, properties->osc1_wavetable_position_with_cv_value-1, properties->osc1_mod1_select, properties->osc1_mod2_select, properties->osc1_mod3_select, osc1_mod1_amount_with_cv, osc1_mod2_amount_with_cv, osc1_mod3_amount_with_cv);
-    	for (int i = 0; i < WAVETABLE_FRAME_SIZE; i++) {
+		for (int c = 0; c < inputs[PITCH_INPUT].channels; c++) {
+			wavetables->update_current_processed_waveform(c, OSC1, properties->osc1_wavetable_position_with_cv_value-1, properties->osc1_mod1_select, properties->osc1_mod2_select, properties->osc1_mod3_select, osc1_mod1_amount_with_cv, osc1_mod2_amount_with_cv, osc1_mod3_amount_with_cv);
+		}
+		for (int i = 0; i < WAVETABLE_FRAME_SIZE; i++) {
 			display_waveform[i] = wavetables->current_processed_waveform[0][OSC1][i];
 		}
 		wavetables->decrement_use_counters();
 		wavetables->load_gui_harmonics(OSC1, settings.magnitudes, settings.phases);
 		my_counter = 0;
-    }
+	}
 	my_counter++;
-
-	outputs[OUT1_OUTPUT].setVoltage(13*output[0][OSC1]);
-	outputs[OUT2_OUTPUT].setVoltage(13*output[1][OSC1]);
 }
 
-struct XFXWaveLargeKnob : SVGKnob {
+struct XFXWaveLargeKnob : SvgKnob {
     XFXWaveLargeKnob() {
         box.size = Vec(54, 54);
         minAngle = -0.75*M_PI;
@@ -596,7 +611,7 @@ struct XFXWaveLargeKnob : SVGKnob {
     }
 };
 
-struct XFXWaveLargeSnapKnob : SVGKnob {
+struct XFXWaveLargeSnapKnob : SvgKnob {
     XFXWaveLargeSnapKnob() {
         box.size = Vec(54, 54);
         minAngle = -0.75*M_PI;
@@ -606,7 +621,7 @@ struct XFXWaveLargeSnapKnob : SVGKnob {
     }
 };
 
-struct XFXWaveSmallKnob : SVGKnob {
+struct XFXWaveSmallKnob : SvgKnob {
     XFXWaveSmallKnob() {
         box.size = Vec(36, 36);
         minAngle = -0.75*M_PI;
@@ -615,7 +630,7 @@ struct XFXWaveSmallKnob : SVGKnob {
     }
 };
 
-struct XFXWaveSmallSnapKnob : SVGKnob {
+struct XFXWaveSmallSnapKnob : SvgKnob {
     XFXWaveSmallSnapKnob() {
         box.size = Vec(36, 36);
         minAngle = -0.75*M_PI;
@@ -625,7 +640,7 @@ struct XFXWaveSmallSnapKnob : SVGKnob {
     }
 };
 
-struct XFXWaveSmallestKnob : SVGKnob {
+struct XFXWaveSmallestKnob : SvgKnob {
     XFXWaveSmallestKnob() {
         box.size = Vec(36, 36);
         minAngle = -0.75*M_PI;
@@ -634,20 +649,20 @@ struct XFXWaveSmallestKnob : SVGKnob {
     }
 };
 
-struct XFXWavePort : SVGPort {
+struct XFXWavePort : SvgPort {
 	XFXWavePort() {
 		setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXWavePort.svg")));
 	}
 };
 
-struct XFXWaveSwitch : SVGSwitch {
+struct XFXWaveSwitch : SvgSwitch {
 	XFXWaveSwitch() {
 		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXWaveSwitch0.svg")));
 		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXWaveSwitch1.svg")));
 	}
 };
 
-struct XFXWaveBrowseButton : SVGSwitch {
+struct XFXWaveBrowseButton : SvgSwitch {
 	XFXWaveBrowseButton() {
 		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXWaveBrowseButton.svg")));
 		addFrame(APP->window->loadSvg(asset::plugin(pluginInstance, "res/XFXWaveBrowseButton.svg")));
@@ -789,7 +804,7 @@ struct XFXWavetableDisplayItem : MenuItem {
 	XFXWaveModule *module;
 	int wavetable;
 
-	void onAction(const ActionEvent &e) override {
+	void onAction(const event::Action &e) override {
 		module->settings.wavetable = wavetable;
 		module->loadWavetable(module->settings.wavetable);
 	}
@@ -1063,7 +1078,7 @@ struct XFXWavetableDisplay : OpaqueWidget {
 		nvgRestore(args.vg);
 	}
 
-	void onButton(const ButtonEvent &e) override {
+	void onButton(const event::Button &e) override {
 		if (e.action == GLFW_PRESS && e.button == GLFW_MOUSE_BUTTON_LEFT) {
 			ui::Menu *menu = createMenu();
 
@@ -1089,7 +1104,7 @@ struct XFXModDisplayItem : MenuItem {
 	int mod_num;
 	int num;
 
-	void onAction(const ActionEvent &e) override {
+	void onAction(const event::Action &e) override {
 		switch (mod_num) {
 		case 1:
 			module->settings.mod1_mode = num;
@@ -1178,7 +1193,7 @@ struct XFXModDisplay : OpaqueWidget {
 		}
 	}
 
-	void onButton(const ButtonEvent &e) override {
+	void onButton(const event::Button &e) override {
 		if (e.action == GLFW_PRESS && e.button == GLFW_MOUSE_BUTTON_LEFT) {
 			ui::Menu *menu = createMenu();
 
@@ -1354,7 +1369,7 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 		}
 	}
 
-	void onButton(const ButtonEvent &e) override {
+	void onButton(const event::Button &e) override {
 		if (e.action == GLFW_PRESS && e.button == GLFW_MOUSE_BUTTON_LEFT) {
 			if (e.pos.y < box.size.y/1.75) {
 				mouseDown = MOUSE_MAGNITUDES_DOWN;
@@ -1368,16 +1383,16 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 		}
 	}
 
-	void onDragStart(const widget::DragStartEvent &e) override {
+	void onDragStart(const event::DragStart &e) override {
 		e.consume(this);
 	}
 
-	void onDragEnd(const widget::DragEndEvent &e) override {
+	void onDragEnd(const event::DragEnd &e) override {
 		mouseDown = MOUSE_NOT_DOWN;
 		e.consume(this);
 	}
 
-	void onDragHover(const widget::DragHoverEvent &e) override {
+	void onDragHover(const event::DragHover &e) override {
 		if (mouseDown) {
 			Vec newMousePos = e.pos;
 			for (int i = 0; i < box.size.x; i++) {
@@ -1392,7 +1407,7 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 	}
 
 	/*
-	void onLeave(const LeaveEvent &e) override {
+	void onLeave(const event::DragLeave &e) override {
 		mouseDown = MOUSE_NOT_DOWN;
 		e.consume(this);
 	}
@@ -1402,7 +1417,7 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 struct XFXResetHarmonicsDisplayItem : MenuItem {
 	XFXWaveModule *module;
 
-	void onAction(const ActionEvent &e) override {
+	void onAction(const event::Action &e) override {
 		for (int i = 0; i < NUM_GUI_HARMONICS; i++) {
 			if (i == 0) {
 				module->settings.magnitudes[i] = 1.0;
