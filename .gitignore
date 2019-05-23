@@ -2,4 +2,3 @@ build/*
 dist/*
 *.dylib
 *.dll
-*.wav
