@@ -179,6 +179,7 @@ struct XFXWaveModule : Module {
 	float cross_fade_increment;
 	bool cross_fade[NUM_CHANNELS];
 	int num_channels_prev;
+	bool wavetable_loaded;
 	
 	XFXWaveModule() {
 		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
@@ -246,7 +247,7 @@ struct XFXWaveModule : Module {
 		}
 
 		osc1_unison_density_value_prev = 1;
-		cross_fade_increment = 250;
+		cross_fade_increment = 50;
 
 		for (int c = 0; c < NUM_CHANNELS; c++) {
 			oscillators[c] = new oscillators_t(properties, wavetables, c);
@@ -257,6 +258,7 @@ struct XFXWaveModule : Module {
 
 		wavetables->reload[OSC1] = true;
 		num_channels_prev = 1;
+		wavetable_loaded = false;
 	}
 
 	~XFXWaveModule() {
@@ -478,9 +480,13 @@ void XFXWaveModule::loadWavetable(int wavetable) {
 	wavetables->raw_waveforms[OSC1] = wavetable_data;
 	wavetables->reload[OSC1] = true;
 	my_counter = UPDATE_DIVIDER;
+	wavetable_loaded = true;
 }
 
 void XFXWaveModule::process(const ProcessArgs &args) {
+	if (!wavetable_loaded) {
+		return;
+	}
 	properties->version = 1;
 	properties->table_size = 2;
 	properties->system_sample_rate = args.sampleRate;
