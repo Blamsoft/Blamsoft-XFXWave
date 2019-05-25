@@ -484,9 +484,6 @@ void XFXWaveModule::loadWavetable(int wavetable) {
 }
 
 void XFXWaveModule::process(const ProcessArgs &args) {
-	if (!wavetable_loaded) {
-		return;
-	}
 	properties->version = 1;
 	properties->table_size = 2;
 	properties->system_sample_rate = args.sampleRate;
@@ -509,6 +506,10 @@ void XFXWaveModule::process(const ProcessArgs &args) {
 		wavetables->reload[OSC1] = false;
 	}
 
+	if (!wavetable_loaded) {
+		return;
+	}
+	
 	properties->osc1_wavetable_position_with_cv = params[POSITION_PARAM].getValue();
 	properties->osc1_wavetable_position_with_cv += 0.1*(-1.0f + 2.0f*params[POSITION_TRIM_PARAM].getValue())*inputs[POSITION_INPUT].getVoltage();
 	properties->osc1_wavetable_position_with_cv = clamp(properties->osc1_wavetable_position_with_cv, 0.0f, 1.0f);
