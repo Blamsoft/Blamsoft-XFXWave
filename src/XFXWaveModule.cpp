@@ -109,8 +109,8 @@ struct EnableParamQuantity : ParamQuantity {
 	std::string getDisplayValueString() override {
 		if (!module) return Quantity::getDisplayValueString();
 		float v = getDisplayValue();
-		if (v == 0.f) return string::f("Off");
-		if (v == 1.f) return string::f("On");
+		if (v == 0.f) return string::f("Pre");
+		if (v == 1.f) return string::f("Post");
 		return string::f("getDisplayValueString() error");
 	}
 };
@@ -193,17 +193,17 @@ struct XFXWaveModule : Module {
 		configParam(SPREAD_PARAM, 0.f, 1.f, 0.5f, "Spread", "%", 0.f, 100.f, 0.f);
 		configParam(OCTAVE_PARAM, -3.f, 3.f, 0.f, "Octave");
 		configParam(SEMI_PARAM, -11.f, 11.f, 0.f, "Semitones");
-		configParam(FINE_PARAM, 0.f, 1.f, 0.5f, "Fine", "cents", 0.f, 100.f, -50.f);
+		configParam(FINE_PARAM, 0.f, 1.f, 0.5f, "Fine", " cents", 0.f, 100.f, -50.f);
 		configParam(LEVEL_PARAM, 0.f, 1.f, 0.7f, "Level", "%", 0.f, 100.f, 0.f);
 		configParam(MOD1_AMOUNT_PARAM, 0.f, 1.f, 0.f, "Mod 1", "%", 0.f, 100.f, 0.f);
 		configParam(MOD1_AMOUNT_TRIM_PARAM, 0.f, 1.f, 0.5f, "Mod 1 Input Amount", "%", 0.f, 200.f, -100.f);
-		configParam<EnableParamQuantity>(MOD1_POST_PARAM, 0.f, 1.f, 0.f, "Mod 1 Post");
+		configParam<EnableParamQuantity>(MOD1_POST_PARAM, 0.f, 1.f, 0.f, "Mod 1", " Harmonics");
 		configParam(MOD2_AMOUNT_PARAM, 0.f, 1.f, 0.f, "Mod 2", "%", 0.f, 100.f, 0.f);
 		configParam(MOD2_AMOUNT_TRIM_PARAM, 0.f, 1.f, 0.5f, "Mod 2 Input Amount", "%", 0.f, 200.f, -100.f);
-		configParam<EnableParamQuantity>(MOD2_POST_PARAM, 0.f, 1.f, 0.f, "Mod 2 Post");
+		configParam<EnableParamQuantity>(MOD2_POST_PARAM, 0.f, 1.f, 0.f, "Mod 2", " Harmonics");
 		configParam(MOD3_AMOUNT_PARAM, 0.f, 1.f, 0.f, "Mod 3", "%", 0.f, 100.f, 0.f);
 		configParam(MOD3_AMOUNT_TRIM_PARAM, 0.f, 1.f, 0.5f, "Mod 3 Input Amount", "%", 0.f, 200.f, -100.f);
-		configParam<EnableParamQuantity>(MOD3_POST_PARAM, 0.f, 1.f, 0.f, "Mod 3 Post");
+		configParam<EnableParamQuantity>(MOD3_POST_PARAM, 0.f, 1.f, 0.f, "Mod 3", " Harmonics");
 		configParam(FM_PARAM, 0.f, 1.f, 0.f, "FM Amount", "%", 0.f, 100.f, 0.f);
 
 		settings.wavetable = 0;
