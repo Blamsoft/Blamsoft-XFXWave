@@ -1,11 +1,10 @@
+#------------------------------------------------------------------------
+#  XFX Wave
+#  Copyright (C) 2019  Blamsoft, Inc.
+#------------------------------------------------------------------------
 RACK_DIR = ../..
-SLUG = Blamsoft-XFXWave
-VERSION = 0.6.1
 
 # FLAGS will be passed to both the C and C++ compiler
-ifdef ARCH_LIN
-FLAGS += -include force_link_glibc_2.23.h
-endif
 CFLAGS +=
 CXXFLAGS +=
 
@@ -24,3 +23,6 @@ DISTRIBUTABLES += $(wildcard LICENSE*) res $(TARGET)
 include ../../plugin.mk
 
 FLAGS += -fno-strict-aliasing
+ifdef ARCH_LIN
+FLAGS += -include force_link_glibc_2.23.h
+endif
