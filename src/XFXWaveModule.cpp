@@ -193,7 +193,7 @@ struct XFXWaveModule : Module {
 		configParam(SPREAD_PARAM, 0.f, 1.f, 0.5f, "Spread", "%", 0.f, 100.f, 0.f);
 		configParam(OCTAVE_PARAM, -3.f, 3.f, 0.f, "Octave");
 		configParam(SEMI_PARAM, -11.f, 11.f, 0.f, "Semitones");
-		configParam(FINE_PARAM, 0.f, 1.f, 0.5f, "Fine", "semitones", 0.f, 1.f, -0.5f);
+		configParam(FINE_PARAM, 0.f, 1.f, 0.5f, "Fine", "cents", 0.f, 100.f, -50.f);
 		configParam(LEVEL_PARAM, 0.f, 1.f, 0.7f, "Level", "%", 0.f, 100.f, 0.f);
 		configParam(MOD1_AMOUNT_PARAM, 0.f, 1.f, 0.f, "Mod 1", "%", 0.f, 100.f, 0.f);
 		configParam(MOD1_AMOUNT_TRIM_PARAM, 0.f, 1.f, 0.5f, "Mod 1 Input Amount", "%", 0.f, 200.f, -100.f);
