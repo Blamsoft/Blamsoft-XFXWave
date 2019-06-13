@@ -1313,8 +1313,8 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 				magnitude = module->settings.magnitudes[i];
 			}
 			else {
-				if (i % 2 == 0) {
-					magnitude = (float)rand()/RAND_MAX;
+				if (i == 0) {
+					magnitude = 1.0;
 				}
 				else {
 					magnitude = 0;
@@ -1332,12 +1332,7 @@ struct XFXHarmonicsDisplay : OpaqueWidget {
 				y = module->settings.phases[i];
 			}
 			else {
-				if (i % 2 == 0) {
-					y = (float)rand()/RAND_MAX;
-				}
-				else {
-					y = 0;
-				}
+				y = 0;
 			}
 			nvgRect(args.vg, x*(box.size.x-30)+15, box.size.y/1.75, (box.size.x-30)/NUM_GUI_HARMONICS, 0.66*y*box.size.y/2.33);
 		}
