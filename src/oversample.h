@@ -26,7 +26,7 @@ static float kaiser(float x, float beta) {
     return bessel(beta*sqrt(1 - pow(fabs(x), 2)))/bessel((float)beta);
 }
 
-static TJBox_Float32 window(int i, int M) {
+static TJBox_Float32 filter_window(int i, int M) {
 	if (i < M-1) {
     	return kaiser(2.0f*(i-M/2+0.5f)/(M-1), OVERSAMPLE_KAISER_BETA);
 	}
@@ -77,7 +77,7 @@ public:
         for (int i = 0; i < NUM_SYNC_POINTS; i++) {
             TJBox_Float32 val;
             TJBox_Float32 x;
-            TJBox_Float32 w = window(i, NUM_SYNC_POINTS);
+            TJBox_Float32 w = filter_window(i, NUM_SYNC_POINTS);
             // ************ 2x ************
             // 2x - 0.5
             x = -HALF_NUM_SYNC_POINTS+i + 0.50f;
@@ -140,7 +140,7 @@ public:
         for (int i = 0; i < 2*NUM_SYNC_POINTS; i++) {
             TJBox_Float32 val;
             TJBox_Float32 x;
-            TJBox_Float32 w = window(i, 2*NUM_SYNC_POINTS);
+            TJBox_Float32 w = filter_window(i, 2*NUM_SYNC_POINTS);
             // ************ 2x ************
             // 2x - down
             x = -NUM_SYNC_POINTS+i + 0.50f;
@@ -151,7 +151,7 @@ public:
         for (int i = 0; i < 4*NUM_SYNC_POINTS; i++) {
             TJBox_Float32 val;
             TJBox_Float32 x;
-            TJBox_Float32 w = window(i, 4*NUM_SYNC_POINTS);
+            TJBox_Float32 w = filter_window(i, 4*NUM_SYNC_POINTS);
             // ************ 4x ************
             // 4x - down
             x = -2*NUM_SYNC_POINTS+i + 0.50f;
@@ -162,7 +162,7 @@ public:
         for (int i = 0; i < 8*NUM_SYNC_POINTS; i++) {
             TJBox_Float32 val;
             TJBox_Float32 x;
-            TJBox_Float32 w = window(i, 8*NUM_SYNC_POINTS);
+            TJBox_Float32 w = filter_window(i, 8*NUM_SYNC_POINTS);
             // ************ 8x ************
             // 8x - down
             x = -4*NUM_SYNC_POINTS+i + 0.50f;
