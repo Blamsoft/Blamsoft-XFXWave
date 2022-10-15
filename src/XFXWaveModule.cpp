@@ -958,10 +958,8 @@ struct XTableMenu : MenuItem {
 
 struct XFXWavetableDisplay : OpaqueWidget {
 	XFXWaveModule *module = NULL;
-	std::shared_ptr<Font> font;
 
 	XFXWavetableDisplay() {
-		font = APP->window->loadFont(asset::plugin(pluginInstance, "res/Segment14.ttf"));
 	}
 
 	void draw(const DrawArgs &args) override {
@@ -976,6 +974,8 @@ struct XFXWavetableDisplay : OpaqueWidget {
 		nvgStrokeColor(args.vg, borderColor);
 		nvgStroke(args.vg);
 		*/
+
+		std::shared_ptr<Font> font = APP->window->loadFont(asset::plugin(pluginInstance, "res/Segment14.ttf"));
 
 		nvgFontSize(args.vg, 9.5);
 		nvgFontFaceId(args.vg, font->handle);
@@ -1157,11 +1157,9 @@ struct XFXModDisplayItem : MenuItem {
 
 struct XFXModDisplay : OpaqueWidget {
 	XFXWaveModule *module = NULL;
-	std::shared_ptr<Font> font;
 	int mod_num;
 
 	XFXModDisplay() {
-		font = APP->window->loadFont(asset::plugin(pluginInstance, "res/Segment14.ttf"));
 	}
 
 	void draw(const DrawArgs &args) override {
@@ -1176,6 +1174,8 @@ struct XFXModDisplay : OpaqueWidget {
 		nvgStrokeColor(args.vg, borderColor);
 		nvgStroke(args.vg);
 		*/
+
+		std::shared_ptr<Font> font = APP->window->loadFont(asset::plugin(pluginInstance, "res/Segment14.ttf"));
 
 		nvgFontSize(args.vg, 10);
 		nvgFontFaceId(args.vg, font->handle);
@@ -1231,12 +1231,10 @@ struct XFXModDisplay : OpaqueWidget {
 
 struct XFXHarmonicsDisplay : OpaqueWidget {
 	XFXWaveModule *module = NULL;
-	std::shared_ptr<Font> font;
 	int mouseDown;
 	Vec mousePos;
 
 	XFXHarmonicsDisplay() {
-		font = APP->window->loadFont(asset::plugin(pluginInstance, "res/Segment14.ttf"));
 		mouseDown = false;
 	}
 
