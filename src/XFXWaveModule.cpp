@@ -978,7 +978,7 @@ struct XFXWavetableDisplay : OpaqueWidget {
 		std::shared_ptr<Font> font = APP->window->loadFont(asset::plugin(pluginInstance, "res/Segment14.ttf"));
 
 		nvgFontSize(args.vg, 9.5);
-		nvgFontFaceId(args.vg, font->handle);
+		if (font) nvgFontFaceId(args.vg, font->handle);
 		nvgTextLetterSpacing(args.vg, 2.5);
 
 		Vec textPos = Vec(8, 15);
@@ -1178,7 +1178,7 @@ struct XFXModDisplay : OpaqueWidget {
 		std::shared_ptr<Font> font = APP->window->loadFont(asset::plugin(pluginInstance, "res/Segment14.ttf"));
 
 		nvgFontSize(args.vg, 10);
-		nvgFontFaceId(args.vg, font->handle);
+		if (font) nvgFontFaceId(args.vg, font->handle);
 		nvgTextLetterSpacing(args.vg, 2.5);
 
 		Vec textPos = Vec(5, 16);
