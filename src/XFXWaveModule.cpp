@@ -217,9 +217,7 @@ struct XFXWaveModule : Module {
 		ifft_cfg = kiss_fftr_alloc(WAVETABLE_FRAME_SIZE, true, 0, 0);
 
 		properties = new data_t();
-		properties->osc1_mix = 0.0;
 		properties_prev = new data_t();
-		properties->osc1_mix = 1.0;
 		wavetables = new wavetables_t(properties);
 
 		for (int i = 0; i < WAVETABLE_NUM_FRAMES*WAVETABLE_FRAME_SIZE; i++) {

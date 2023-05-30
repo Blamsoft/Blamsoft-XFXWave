@@ -35,6 +35,7 @@ oscillators_t::oscillators_t(data_t const *const properties_init, wavetables_t *
         //karplus_strong_counters[uni][OSC3] = 0;
         //karplus_strong_counters[uni][OSC4] = 0;
     }
+    mix_vec = zeros;
     mix_vec_filtered = zeros;
     force_update = false;
     // previous
