@@ -593,13 +593,13 @@ void XFXWaveModule::process(const ProcessArgs &args) {
 		output[0] = zeros;
 		output[1] = zeros;
 		float midi_nums[] = {(float)(60 + 12.0*inputs[PITCH_INPUT].getVoltage(c)), 60, 60, 60};
-		oscillators[c]->tick(output, midi_nums, 2*params[FM_PARAM].getValue()*inputs[FM_INPUT].getVoltage(), inputs[FM_INPUT].isConnected(), my_counter);
+		oscillators[c]->tick(output, midi_nums, 2*params[FM_PARAM].getValue()*inputs[FM_INPUT].getVoltage(c), inputs[FM_INPUT].isConnected(), my_counter);
 
 		if (cross_fade[c]) {
 			float4x32 output_prev[2];
 			output_prev[0] = zeros;
 			output_prev[1] = zeros;
-			oscillators_prev[c]->tick(output_prev, midi_nums, 2*params[FM_PARAM].getValue()*inputs[FM_INPUT].getVoltage(), inputs[FM_INPUT].isConnected(), my_counter);
+			oscillators_prev[c]->tick(output_prev, midi_nums, 2*params[FM_PARAM].getValue()*inputs[FM_INPUT].getVoltage(c), inputs[FM_INPUT].isConnected(), my_counter);
 
 			float cross_fader = (float)cross_fade_counter[c]/properties->system_sample_rate;
 			float4x32 cross_fader_vec = {cross_fader, cross_fader, cross_fader, cross_fader};

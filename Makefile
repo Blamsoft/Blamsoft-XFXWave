@@ -28,7 +28,7 @@ DISTRIBUTABLES += $(wildcard presets)
 # Include the Rack plugin Makefile framework
 include $(RACK_DIR)/plugin.mk
 
-FLAGS += -fno-strict-aliasing
+FLAGS += -fno-strict-aliasing -Wno-deprecated-declarations
 ifdef ARCH_LIN
 FLAGS += -I./src -include force_link_glibc_2.23.h
 endif
