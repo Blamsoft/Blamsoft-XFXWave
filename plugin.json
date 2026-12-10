@@ -3,13 +3,13 @@
 	"slug": "Blamsoft-XFXWave",
 	"name": "XFX Wave",
 	"version": "2.0.4",
-	"license": "proprietary",
+	"license": "MIT",
 	"author": "Blamsoft",
 	"authorEmail": "info@blamsoft.com",
 	"authorUrl": "https://blamsoft.com",
 	"pluginUrl": "https://blamsoft.com/vcv-rack/xfx-wave",
 	"manualUrl": "https://blamsoft.com/wp-content/uploads/2018/02/XFXWaveUserManual.pdf",
-	"sourceUrl": "",
+	"sourceUrl": "https://github.com/Blamsoft/Blamsoft-XFXWave",
 	"donateUrl": "",
 	"modules": [
 		{
